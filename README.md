@@ -1,59 +1,23 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# MyUA-WebAudit
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+IMS566 — Malaysian Public University (Universiti Awam) Website Audit & Benchmarking System.
 
-## About Laravel
+Laravel 12 / PHP 8.3+ / MySQL / Bootstrap 5. This repository is a **starter project**, not a finished audit system. The database migrations, models, existing scoring service and new module preview pages are ready for development. Authentication, CRUD, real rankings/charts, university seeding and PDF exports still need to be implemented by the assigned team members.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Mula dekat sini
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+1. Baca [TEAM_GUIDE.md](TEAM_GUIDE.md) untuk cara clone, setup Laragon, pilih branch dan run website.
+2. Buka [Issues](https://github.com/anis2142/MyUA-WebAudit/issues) untuk task checklist setiap orang.
+3. Edit fail module sendiri, test dan buat pull request ke `main`.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Ahli | Branch | Checklist |
+|---|---|---|
+| Anis (PM) | `core-system` | [#1 Core & Dashboard](https://github.com/anis2142/MyUA-WebAudit/issues/1) |
+| Person 2 | `authentication` | [#2 Authentication](https://github.com/anis2142/MyUA-WebAudit/issues/2) |
+| Person 3 | `audit-management` | [#3 Audit](https://github.com/anis2142/MyUA-WebAudit/issues/3) |
+| Person 4 | `benchmarking` | [#4 Benchmarking](https://github.com/anis2142/MyUA-WebAudit/issues/4) |
+| Person 5 | `university-management` | [#5 Universities](https://github.com/anis2142/MyUA-WebAudit/issues/5) |
 
-## Learning Laravel
+Jangan upload `.env`, password, application key, data pengguna sebenar atau fail database. Jangan terus push perubahan module ke `main`. Preview pages belum ada auth dan tidak mengandungi data sebenar; jangan deploy starter ini sebagai sistem production.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
-
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-## Laravel Sponsors
-
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
-
-### Premium Partners
-
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Laravel framework: MIT license. Documentation: https://laravel.com/docs/12.x
