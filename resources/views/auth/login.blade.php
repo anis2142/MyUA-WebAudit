@@ -6,7 +6,7 @@
 @section('content')
 <div class="card shadow-sm">
     <div class="card-body p-4">
-        <h1 class="h3">Login</h1>
+        <h1 class="h3">Login to MyUA WebAudit</h1>
         <p class="text-secondary mb-3">Borang login dan validation.</p>
         @isset($recordId)
             <p>Preview record ID: {{ $recordId }}</p>
