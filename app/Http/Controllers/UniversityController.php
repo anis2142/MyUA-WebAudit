@@ -39,8 +39,9 @@ class UniversityController extends Controller
 
     public function show(string $university)
     {
-        // TODO: tambah data/validation/authorization sebenar sebelum release.
-        return view('universities.show', ['recordId' => $university]);
+        $university = University::findOrFail($university);
+
+        return view('universities.show', compact('university'));
     }
 
     public function edit(string $university)

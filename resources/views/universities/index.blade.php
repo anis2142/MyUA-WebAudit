@@ -43,7 +43,7 @@
                     @forelse ($universities as $university)
                         <tr>
                             <td>{{ $university->acronym }}</td>
-                            <td>{{ $university->name }}</td>
+                            <td><a href="{{ route('universities.show', $university->id) }}">{{ $university->name }}</a></td>
                             <td>{{ $university->cluster }}</td>
                             <td>{{ $university->location }}</td>
                             <td><a href="{{ $university->website_url }}" target="_blank" rel="noopener">Lawati</a></td>
