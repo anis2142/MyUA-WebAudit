@@ -6,7 +6,7 @@
 @section('content')
 <div class="card shadow-sm">
     <div class="card-body p-4">
-        <h1 class="h3">Dashboard</h1>
+        <h1 class="h3">Dashboard - Anis GitHub Practice</h1>
         <p class="text-secondary mb-3">Ringkasan jumlah universiti, audit dan prestasi.</p>
         @isset($recordId)
             <p>Preview record ID: {{ $recordId }}</p>
