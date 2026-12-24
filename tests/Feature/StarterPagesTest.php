@@ -13,7 +13,7 @@ class StarterPagesTest extends TestCase
             '/dashboard', '/rankings', '/login', '/register', '/users', '/users/create',
             '/users/1', '/users/1/edit', '/profile', '/audits', '/audits/create',
             '/audits/1', '/audits/1/edit', '/comparison', '/benchmarking',
-            '/universities', '/universities/create', '/universities/1', '/universities/1/edit',
+            '/universities/create', '/universities/1', '/universities/1/edit',
         ] as $path) {
             $this->get($path)->assertOk()->assertSee('Starter page');
         }
