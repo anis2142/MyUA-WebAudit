@@ -1,7 +1,7 @@
 /* Person 5: shared Bootstrap overrides. Agree on final design with PM first. */
 
 body.bg-light {
-    background-color: #f4f7fb !important;
+    background-color: #ffffff !important;
 }
 
 .navbar.bg-dark {
@@ -9,7 +9,7 @@ body.bg-light {
 }
 
 .card {
-    border: none;
+    border: 1px solid #dbe6f5;
     border-radius: 12px;
 }
 

@@ -119,3 +119,58 @@
     semakPeta();
 </script>
 @endpush
+@push('styles')
+<style>
+    .hero { background-size: 200% 200% !important; background-image: linear-gradient(135deg, #1e3a5f, #2f6db5, #0f766e) !important; animation: aurora 8s ease infinite; }
+    .bulatan { animation: apung 3s ease-in-out infinite; box-shadow: 0 0 0 8px rgba(255, 255, 255, .25); }
+    .info { animation: naik .6s ease both; }
+    .badge.rounded-pill { cursor: pointer; border: 0; transition: .2s; }
+    .badge.rounded-pill:hover, .badge.rounded-pill.dipilih { background: #1e3a5f !important; transform: scale(1.12); }
+    @keyframes aurora { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+    @keyframes apung { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    @keyframes naik { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .hero, .bulatan, .info { animation: none; } }
+</style>
+@endpush
+
+@push('scripts')
+<script>
+    // Favourite button (shares the same list as the directory page).
+    const idUni = location.pathname.split('/').pop();
+    let kegemaran = [];
+    try { kegemaran = JSON.parse(localStorage.getItem('favUni')) || []; } catch (e) {}
+
+    const butangFav = document.createElement('button');
+    butangFav.type = 'button';
+    butangFav.className = 'btn btn-warning';
+    const tulisFav = () => butangFav.textContent = kegemaran.includes(idUni) ? '★ Favourited' : '☆ Add to Favourites';
+    butangFav.addEventListener('click', () => {
+        kegemaran = kegemaran.includes(idUni) ? kegemaran.filter(x => x !== idUni) : [...kegemaran, idUni];
+        try { localStorage.setItem('favUni', JSON.stringify(kegemaran)); } catch (e) {}
+        tulisFav();
+    });
+    tulisFav();
+    document.querySelector('.hero').appendChild(butangFav);
+
+    // Click a criterion to see what it means.
+    const maksud = {
+        'UI/UX': 'Is the website attractive and easy to use?',
+        'Mobile': 'Does it display well on a phone?',
+        'Security': 'Is the connection safe, for example using HTTPS?',
+        'Performance': 'Do the pages load quickly?',
+        'Content': 'Is the information complete and up to date?'
+    };
+    const kotak = document.createElement('p');
+    kotak.className = 'alert alert-primary';
+    kotak.textContent = '👆 Click a criterion to learn more.';
+    const pil = [...document.querySelectorAll('.badge.rounded-pill')];
+    pil[0].parentElement.after(kotak);
+    pil.forEach(p => p.addEventListener('click', () => {
+        pil.forEach(x => x.classList.toggle('dipilih', x === p));
+        kotak.textContent = maksud[p.textContent.trim()];
+    }));
+</script>
+@endpush
+@push('scripts')
+<script src="{{ asset('js/uni-lang.js') }}"></script>
+@endpush
