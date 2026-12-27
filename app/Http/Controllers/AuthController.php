@@ -2,20 +2,63 @@
 
 namespace App\Http\Controllers;
 
-// Person 2 — authentication.
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
 class AuthController extends Controller
 {
-    // TODO: tambah POST login/register dan POST logout; gunakan Hash/Auth, validation, session regeneration dan CSRF.
-
     public function showLogin()
     {
-        // TODO: tambah data/validation/authorization sebenar sebelum release.
         return view('auth.login');
     }
 
     public function showRegister()
     {
-        // TODO: tambah data/validation/authorization sebenar sebelum release.
         return view('auth.register');
     }
+
+    public function register(Request $request)
+    {
+        $data = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255|unique:users',
+            'password' => 'required|string|min:8|confirmed',
+        ]);
+
+        // role automatik 'auditor' (default database)
+        $user = User::create($data);
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return redirect()->route('dashboard.index');
+    }
+
+    public function login(Request $request)
+    {
+        $credentials = $request->validate([
+            'email' => 'required|email',
+            'password' => 'required|string',
+        ]);
+
+        if (! Auth::attempt($credentials)) {
+            return back()
+                ->withErrors(['email' => 'Email atau password salah.'])
+                ->onlyInput('email');
+        }
+
+        $request->session()->regenerate();
+
+        return redirect()->intended(route('dashboard.index'));
+    }
+
+    public function logout(Request $request)
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login');
+    }
+}
 }
