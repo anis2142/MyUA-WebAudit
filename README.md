@@ -14,7 +14,7 @@ Laravel 12 / PHP 8.3+ / MySQL / Bootstrap 5. This repository is a **starter proj
 |---|---|---|
 | Anis (PM) | `core-system` | [#1 Core & Dashboard](https://github.com/anis2142/MyUA-WebAudit/issues/1) |
 | Person 2 | `authentication` | [#2 Authentication](https://github.com/anis2142/MyUA-WebAudit/issues/2) |
-| Person 3 | `audit-management` | [#3 Audit](https://github.com/anis2142/MyUA-WebAudit/issues/3) |
+| Qiestiena| `audit-management` | [#3 Audit](https://github.com/anis2142/MyUA-WebAudit/issues/3) |
 | Person 4 | `benchmarking` | [#4 Benchmarking](https://github.com/anis2142/MyUA-WebAudit/issues/4) |
 | Nazira | `university-management` | [#5 Universities](https://github.com/anis2142/MyUA-WebAudit/issues/5) |
 
