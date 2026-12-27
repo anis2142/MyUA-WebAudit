@@ -7,8 +7,11 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
     @stack('styles')
+    @if (request()->routeIs('dashboard.*', 'universities.*'))
+        <link rel="stylesheet" href="{{ asset('css/ua-theme.css') }}">
+    @endif
 </head>
-<body class="bg-light">
+<body class="bg-light {{ request()->routeIs('dashboard.*') ? 'ua-dashboard-page' : '' }} {{ request()->routeIs('universities.*') ? 'ua-university-page' : '' }}">
     {{-- Person 5 owns the shared layout; all others extend it. Preview navigation only. --}}
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container">

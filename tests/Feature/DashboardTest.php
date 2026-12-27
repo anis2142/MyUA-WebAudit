@@ -20,13 +20,21 @@ class DashboardTest extends TestCase
 
     public function test_dashboard_displays_empty_state_without_invented_scores(): void
     {
-        $this->actingAs(User::factory()->create())
-            ->get(route('dashboard.index'))
-            ->assertOk()
+        $response = $this->actingAs(User::factory()->create())
+            ->get(route('dashboard.index'));
+
+        $response->assertOk()
             ->assertViewHas('nationalIndex', null)
-            ->assertSee('N/A')
+            ->assertSee('Not audited yet')
+            ->assertSee('—')
             ->assertSee('No completed audits')
+            ->assertSee('Create an audit')
+            ->assertDontSee('N/A')
+            ->assertDontSee('New Audit')
+            ->assertDontSee('Start an audit')
             ->assertSee('You have not submitted any audits yet.');
+
+        $this->assertSame(1, substr_count($response->getContent(), 'href="' . route('audits.create') . '"'));
     }
 
     public function test_dashboard_uses_latest_complete_audit_per_university_and_keeps_history_private(): void
@@ -54,7 +62,12 @@ class DashboardTest extends TestCase
             ->assertViewHas('totalAudits', 6)
             ->assertViewHas('coverage', 75)
             ->assertSee('University performance')
-            ->assertSee('My recent audits');
+            ->assertSee('My recent audits')
+            ->assertSee('New Audit')
+            ->assertDontSee('Create an audit')
+            ->assertDontSee('Start an audit');
+
+        $this->assertSame(1, substr_count($response->getContent(), 'href="' . route('audits.create') . '"'));
 
         $this->assertEqualsWithDelta(10 / 3, $response->viewData('nationalIndex'), 0.0001);
 
