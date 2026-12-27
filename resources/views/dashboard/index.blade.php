@@ -10,13 +10,14 @@
 <div class="ua-dashboard">
     <section class="ua-hero" aria-labelledby="dashboard-title">
         <div>
-            <div class="ua-hero-kicker">Dashboard</div>
             <h1 id="dashboard-title">National website audit</h1>
             <p>Monitor website quality and audit progress across Malaysia's public universities.</p>
         </div>
-        <a href="{{ route('audits.create') }}" class="btn ua-hero-action">
-            <span aria-hidden="true">+</span> New Audit
-        </a>
+        @if ($totalAudits > 0)
+            <a href="{{ route('audits.create') }}" class="btn btn-primary ua-hero-action">
+                <span aria-hidden="true">+</span> New Audit
+            </a>
+        @endif
     </section>
 
     <div class="ua-stat-grid">
@@ -36,7 +37,7 @@
             <div class="ua-progress" role="progressbar" aria-label="University audit coverage" aria-valuenow="{{ $coverage }}" aria-valuemin="0" aria-valuemax="100">
                 <div style="width: {{ $coverage }}%; background: #0f766e"></div>
             </div>
-            <p class="ua-stat-note">{{ $coverage }}% coverage</p>
+            <p class="ua-stat-note">{{ $auditedUniversities > 0 ? $coverage . '% coverage' : 'Not audited yet' }}</p>
         </article>
 
         <article class="ua-stat">
@@ -50,11 +51,19 @@
         <article class="ua-stat ua-index-stat">
             <div class="ua-stat-top">
                 <span class="ua-stat-label">National audit index</span>
+                <span class="ua-index-info">
+                    <button type="button" class="ua-info-trigger" aria-label="How the national audit index is calculated" aria-describedby="national-index-tip">i</button>
+                    <span id="national-index-tip" class="ua-info-tooltip" role="tooltip">The latest complete audit of each university contributes equally. Universities without a complete audit are excluded from the average.</span>
+                </span>
             </div>
             <div class="ua-stat-value">
-                {{ $nationalIndex !== null ? number_format($nationalIndex, 2) : 'N/A' }}<span class="ua-stat-unit"> / 5.00</span>
+                @if ($nationalIndex !== null)
+                    {{ number_format($nationalIndex, 2) }}<span class="ua-stat-unit"> / 5.00</span>
+                @else
+                    <span class="ua-unavailable" aria-label="Not audited yet">—</span>
+                @endif
             </div>
-            <p class="ua-stat-note">{{ $nationalIndex !== null ? number_format($nationalIndex / 5 * 100, 2) . '% national average' : 'No completed audits yet' }}</p>
+            <p class="ua-stat-note">{{ $nationalIndex !== null ? number_format($nationalIndex / 5 * 100, 2) . '% national average' : 'Not audited yet' }}</p>
         </article>
     </div>
 
@@ -72,7 +81,9 @@
                     <span class="ua-empty-chart" aria-hidden="true"><i></i><i></i><i></i></span>
                     <h3>No completed audits</h3>
                     <p>University scores will appear here once an audit with all five criteria has been saved.</p>
-                    <a href="{{ route('audits.create') }}" class="btn btn-primary btn-sm">Create an audit</a>
+                    @if ($totalAudits === 0)
+                        <a href="{{ route('audits.create') }}" class="btn btn-primary">Create an audit</a>
+                    @endif
                 </div>
             @else
                 <div class="ua-legend" aria-label="Cluster colours">
@@ -122,18 +133,28 @@
                     <article class="ua-cluster">
                         <div class="ua-cluster-heading">
                             <h3><i style="background: {{ $cluster['color'] }}" aria-hidden="true"></i>{{ $cluster['name'] }}</h3>
-                            <span class="ua-cluster-index">{{ $cluster['average'] !== null ? number_format($cluster['average'], 2) : 'N/A' }} <small>/ 5</small></span>
+                            <span class="ua-cluster-index">
+                                @if ($cluster['average'] !== null)
+                                    {{ number_format($cluster['average'], 2) }} <small>/ 5</small>
+                                @else
+                                    <span class="ua-unavailable" aria-label="Not audited yet">—</span>
+                                @endif
+                            </span>
                         </div>
                         <div class="ua-progress" role="progressbar" aria-label="{{ $cluster['name'] }} audit coverage" aria-valuenow="{{ $cluster['coverage'] }}" aria-valuemin="0" aria-valuemax="100">
                             <div style="width: {{ $cluster['coverage'] }}%; background: {{ $cluster['color'] }}"></div>
                         </div>
-                        <p>{{ $cluster['audited'] }} of {{ $cluster['total'] }} universities audited <strong>{{ $cluster['coverage'] }}%</strong></p>
+                        <p>
+                            @if ($cluster['audited'] > 0)
+                                <span>{{ $cluster['audited'] }} of {{ $cluster['total'] }} universities audited</span>
+                                <strong>{{ $cluster['coverage'] }}%</strong>
+                            @else
+                                <span>{{ $cluster['total'] }} {{ $cluster['total'] === 1 ? 'university' : 'universities' }}</span>
+                                <span class="ua-not-audited">Not audited yet</span>
+                            @endif
+                        </p>
                     </article>
                 @endforeach
-            </div>
-            <div class="ua-explain">
-                <strong>How the index is calculated</strong>
-                <p>Each university contributes its latest complete audit equally. Universities with no completed audit are excluded from average scores.</p>
             </div>
         </section>
     </div>
@@ -149,7 +170,6 @@
         @if ($recentAudits->isEmpty())
             <div class="ua-recent-empty">
                 <p>You have not submitted any audits yet.</p>
-                <a href="{{ route('audits.create') }}" class="btn btn-outline-primary btn-sm">Start an audit</a>
             </div>
         @else
             <div class="table-responsive">
@@ -171,7 +191,13 @@
                             <tr>
                                 <td><strong>{{ $audit->university->acronym }}</strong><small>{{ $audit->university->name }}</small></td>
                                 <td>{{ \Illuminate\Support\Carbon::parse($audit->audit_date)->format('d M Y') }}</td>
-                                <td>{{ $audit->overall_score >= 1 ? number_format($audit->overall_score, 2) : 'N/A' }}</td>
+                                <td>
+                                    @if ($audit->overall_score >= 1)
+                                        {{ number_format($audit->overall_score, 2) }}
+                                    @else
+                                        <span class="ua-unavailable" aria-label="Score not available">—</span>
+                                    @endif
+                                </td>
                                 <td><span class="ua-tier {{ $tierClass }}">{{ $audit->performance_tier ?? 'Pending' }}</span></td>
                                 <td class="text-end"><a href="{{ route('audits.show', $audit->id) }}" class="ua-panel-link" aria-label="View audit for {{ $audit->university->acronym }}">View &rarr;</a></td>
                             </tr>

@@ -1,0 +1,130 @@
+/* Shared visual standard for the dashboard and university directory.
+   Loaded after page-specific styles; leave university functionality untouched. */
+:root {
+    --ua-ink: #162c46;
+    --ua-muted: #475569;
+    --ua-line: #e1e8f0;
+    --ua-blue: #1e3a5f;
+    --ua-card-radius: 12px;
+    --ua-card-shadow: 0 3px 12px rgba(25, 53, 86, .045);
+    --ua-research: #2563eb;
+    --ua-comprehensive: #0f766e;
+    --ua-focused: #a16207;
+}
+
+body.ua-dashboard-page, body.ua-university-page {
+    --bs-body-font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-family: var(--bs-body-font-family);
+    background-color: #fff !important;
+    color: var(--ua-ink);
+}
+
+.ua-dashboard-page .navbar.bg-dark, .ua-university-page .navbar.bg-dark {
+    background-color: var(--ua-blue) !important;
+}
+
+.ua-dashboard-page .btn-primary, .ua-university-page .btn-primary {
+    --bs-btn-bg: var(--ua-blue);
+    --bs-btn-border-color: var(--ua-blue);
+    --bs-btn-hover-bg: #16304f;
+    --bs-btn-hover-border-color: #16304f;
+    --bs-btn-active-bg: #16304f;
+    --bs-btn-active-border-color: #16304f;
+    background-color: var(--ua-blue);
+    border-color: var(--ua-blue);
+    color: #fff;
+    border-radius: 8px;
+}
+.ua-dashboard-page .btn-primary:hover, .ua-university-page .btn-primary:hover,
+.ua-dashboard-page .btn-primary:active, .ua-university-page .btn-primary:active {
+    background-color: #16304f !important;
+    border-color: #16304f !important;
+}
+.ua-dashboard-page .ua-hero h1, .ua-university-page .hero h1 {
+    color: var(--ua-ink);
+    font-size: clamp(1.55rem, 2.8vw, 2rem);
+    line-height: 1.25;
+    font-weight: 750;
+    letter-spacing: -.025em;
+    margin: 0 0 .35rem;
+}
+.ua-university-page .hero {
+    background: #fff !important;
+    background-image: none !important;
+    color: var(--ua-ink);
+    border-radius: 0;
+    padding: 0 0 4px !important;
+    margin-bottom: 18px !important;
+    animation: none !important;
+}
+.ua-university-page .hero p {
+    color: var(--ua-muted);
+    font-size: .95rem;
+    line-height: 1.5;
+}
+.ua-university-page .card {
+    border: 1px solid var(--ua-line);
+    border-radius: var(--ua-card-radius);
+    box-shadow: var(--ua-card-shadow) !important;
+}
+.ua-university-page .card h2, .ua-university-page .card h3 {
+    color: var(--ua-ink);
+    font-weight: 700;
+}
+.ua-university-page .card-body {
+    padding: 20px;
+}
+.ua-university-page .text-secondary {
+    color: var(--ua-muted) !important;
+}
+.ua-university-page .stat {
+    --ua-stat-accent: var(--ua-blue);
+    border-top: 3px solid var(--ua-stat-accent);
+    background: #fff;
+    color: var(--ua-muted);
+    font-size: .875rem;
+    font-weight: 650;
+    transition: background-color .15s, border-color .15s, box-shadow .15s;
+}
+.ua-university-page .stat[data-cluster="Research"] { --ua-stat-accent: var(--ua-research); }
+.ua-university-page .stat[data-cluster="Comprehensive"] { --ua-stat-accent: var(--ua-comprehensive); }
+.ua-university-page .stat[data-cluster="Focused"] { --ua-stat-accent: var(--ua-focused); }
+.ua-university-page .stat .number { color: var(--ua-ink); font-weight: 750; font-size: clamp(1.65rem, 3vw, 2.1rem); }
+.ua-university-page .stat.active { background: #eff5fc; border-color: var(--ua-stat-accent); border-top-width: 3px; }
+.ua-university-page .stat:hover { transform: none; box-shadow: 0 4px 12px rgba(25, 53, 86, .09) !important; }
+.ua-university-page .uni-card, .ua-university-page .info { animation: none; transition: box-shadow .15s; }
+.ua-university-page .uni-card:hover, .ua-university-page .info:hover { transform: none; box-shadow: 0 5px 16px rgba(25, 53, 86, .10) !important; }
+.ua-university-page .badge-Research { background: var(--ua-research); }
+.ua-university-page .badge-Comprehensive { background: var(--ua-comprehensive); }
+.ua-university-page .badge-Focused { background: var(--ua-focused); }
+.ua-university-page .badge { font-size: .875rem; font-weight: 650; }
+.ua-university-page .hero .bulatan {
+    width: 72px;
+    height: 72px;
+    flex: 0 0 72px;
+    background: #e8effe;
+    color: var(--ua-blue);
+    font-size: 1.05rem;
+    border-radius: 12px;
+    box-shadow: none;
+    animation: none;
+}
+.ua-university-page .hero .btn-light {
+    background: var(--ua-blue);
+    color: #fff;
+    border: 1px solid var(--ua-blue);
+    border-radius: 8px;
+}
+.ua-university-page .hero .btn-light:hover { background: #16304f; color: #fff; }
+.ua-university-page .form-control, .ua-university-page .form-select { border-color: #cbd5e1; border-radius: 8px; }
+.ua-university-page .btn-outline-secondary { color: var(--ua-muted); border-color: #94a3b8; border-radius: 8px; }
+.ua-university-page .btn-outline-secondary:hover { background: #e9eff6; color: var(--ua-ink); }
+.ua-university-page .btn:focus-visible, .ua-university-page .stat:focus-visible, .ua-university-page .bintang:focus-visible {
+    outline: 3px solid #60a5fa;
+    outline-offset: 3px;
+}
+@media (max-width: 575.98px) {
+    .ua-university-page .hero { gap: 12px !important; }
+    .ua-university-page .card-body { padding: 16px; }
+    .ua-university-page .stat { font-size: .875rem; }
+}
