@@ -1,16 +1,26 @@
+
 <?php
 
 namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 class RoleMiddleware
 {
-    // Person 2: implement safe role checking and register alias in bootstrap/app.php
-    // with PM approval. Not registered yet. Fail closed if called before completion.
-    public function handle(Request $request, Closure $next, string $role)
+    public function handle(Request $request, Closure $next, string $role): Response
     {
-        abort(501, 'Role authorization is not implemented yet.');
+        // Check whether the user is authenticated.
+        if (!$request->user()) {
+            abort(401, 'You must be logged in to access this page.');
+        }
+
+        // Check whether the user's role matches the required role.
+        if ($request->user()->role !== $role) {
+            abort(403, 'You are not authorized to access this page.');
+        }
+
+        return $next($request);
     }
 }
