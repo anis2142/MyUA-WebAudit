@@ -2,14 +2,84 @@
 
 namespace App\Http\Controllers;
 
-// Person 1 — core-system.
+use App\Models\Audit;
+use App\Models\University;
+use App\Services\RankingService;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
+
 class DashboardController extends Controller
 {
-    // TODO: baca data sebenar daripada model; jangan hardcode markah.
-
-    public function index()
+    public function index(Request $request, RankingService $rankingService): View
     {
-        // TODO: tambah data/validation/authorization sebenar sebelum release.
-        return view('dashboard.index');
+        $rankings = $rankingService->rankedUniversities();
+        $totalUniversities = University::count();
+        $auditedUniversities = $rankings->count();
+        $totalAudits = Audit::count();
+        $nationalIndex = $rankings->avg('audit.overall_score');
+        $coverage = $totalUniversities > 0
+            ? round($auditedUniversities / $totalUniversities * 100)
+            : 0;
+
+        $clusterColors = [
+            'Research' => '#2563eb',
+            'Comprehensive' => '#0f766e',
+            'Focused' => '#a16207',
+        ];
+
+        $clusterTotals = University::query()
+            ->selectRaw('cluster, COUNT(*) as total')
+            ->groupBy('cluster')
+            ->pluck('total', 'cluster');
+
+        $clusters = collect(config('audit.clusters', []))->map(function (string $cluster) use (
+            $rankings, $clusterTotals, $clusterColors
+        ): array {
+            $rows = $rankings->where('university.cluster', $cluster);
+            $total = (int) ($clusterTotals[$cluster] ?? 0);
+            $audited = $rows->count();
+
+            return [
+                'name' => $cluster,
+                'color' => $clusterColors[$cluster],
+                'total' => $total,
+                'audited' => $audited,
+                'coverage' => $total > 0 ? round($audited / $total * 100) : 0,
+                'average' => $rows->avg('audit.overall_score'),
+            ];
+        });
+
+        $chartData = $rankings->map(function (array $row) use ($clusterColors): array {
+            $university = $row['university'];
+
+            return [
+                'label' => $university->acronym,
+                'name' => $university->name,
+                'cluster' => $university->cluster,
+                'score' => (float) $row['audit']->overall_score,
+                'color' => $clusterColors[$university->cluster] ?? '#64748b',
+            ];
+        })->values();
+
+        // Audit details are private to their owner in the existing audit module.
+        $recentAudits = Audit::query()
+            ->with('university')
+            ->where('user_id', $request->user()->id)
+            ->orderByDesc('audit_date')
+            ->orderByDesc('id')
+            ->limit(5)
+            ->get();
+
+        return view('dashboard.index', compact(
+            'totalUniversities',
+            'auditedUniversities',
+            'totalAudits',
+            'nationalIndex',
+            'coverage',
+            'clusters',
+            'chartData',
+            'rankings',
+            'recentAudits'
+        ));
     }
 }
