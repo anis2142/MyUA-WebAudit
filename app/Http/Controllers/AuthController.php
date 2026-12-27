@@ -8,32 +8,46 @@ use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
+    // Display login page
     public function showLogin()
     {
         return view('auth.login');
     }
 
+    // Display registration page
     public function showRegister()
     {
         return view('auth.register');
     }
 
+    // Register new user
     public function register(Request $request)
     {
         $data = $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users',
+            'email' => 'required|email|max:255|unique:users,email',
             'password' => 'required|string|min:8|confirmed',
         ]);
 
-        // role automatik 'auditor' (default database)
-        $user = User::create($data);
+        $user = new User();
+
+        $user->name = $data['name'];
+        $user->email = $data['email'];
+        $user->password = $data['password'];
+
+        // Public registration always creates an auditor
+        $user->role = 'auditor';
+
+        $user->save();
+
         Auth::login($user);
+
         $request->session()->regenerate();
 
         return redirect()->route('dashboard.index');
     }
 
+    // Login user
     public function login(Request $request)
     {
         $credentials = $request->validate([
@@ -41,24 +55,27 @@ class AuthController extends Controller
             'password' => 'required|string',
         ]);
 
-        if (! Auth::attempt($credentials)) {
+        if (!Auth::attempt($credentials)) {
             return back()
-                ->withErrors(['email' => 'Email atau password salah.'])
+                ->withErrors([
+                    'email' => 'Invalid email or password.'
+                ])
                 ->onlyInput('email');
         }
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard.index'));
+        return redirect()->route('dashboard.index');
     }
 
+    // Logout user
     public function logout(Request $request)
     {
         Auth::logout();
+
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
         return redirect()->route('login');
     }
-}
 }
