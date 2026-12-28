@@ -165,7 +165,9 @@
             </div>
             <div class="ua-criteria-list">
                 @foreach (config('audit.criteria') as $key => $criterion)
-                    @php($value = $criterionAverages[$key] ?? null)
+                    @php
+                        $value = $criterionAverages[$key] ?? null;
+                    @endphp
                     <div class="ua-criterion-card">
                         <div class="d-flex justify-content-between align-items-start gap-2">
                             <strong class="ua-criterion-name">{{ $criterion['label'] }}</strong>
