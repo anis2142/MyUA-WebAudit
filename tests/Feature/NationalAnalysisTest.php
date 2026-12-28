@@ -64,13 +64,21 @@ class NationalAnalysisTest extends TestCase
             ->assertDontSee('Cluster rank')
             ->assertViewHas('rows',fn($rows)=>$rows->count()===2);
         $this->get(route('comparison.index',['year'=>2026,'session'=>2,'universities'=>[$um->id,$ukm->id]]))
-            ->assertOk()->assertViewHas('compared',fn($rows)=>$rows[1]['scores']->every(fn($value)=>$value===null))
-            ->assertDontSee('Cluster average');
+            ->assertOk()->assertViewHas('compared',fn($rows)=>$rows->isEmpty())
+            ->assertSeeText('No published result')
+            ->assertViewHas('available',fn($items)=>$items->count()===2 && !$items->contains('id',$ukm->id));
+        $this->get(route('comparison.index',['year'=>2026,'session'=>2,'universities'=>[$um->id,$utm->id]]))
+            ->assertOk()->assertViewHas('compared',fn($rows)=>$rows->count()===2);
+        $this->get('/comparison?year=2026&session=1')->assertOk()
+            ->assertViewHas('available',fn($items)=>$items->isEmpty());
 
         $internal = $this->actingAs($auditor)->get('/analysis?year=2026&session=2')->assertOk()->viewData('analysis');
         $this->assertSame(3,$internal['evaluated']);
         $this->assertEquals(4.67,$internal['criteria']['ui_ux']['average']);
         $this->assertSame(['UKM','UM'],$internal['criteria']['ui_ux']['leaders']);
+        $this->get(route('comparison.index',['year'=>2026,'session'=>2,'universities'=>[$um->id,$ukm->id]]))
+            ->assertOk()->assertViewHas('compared',fn($rows)=>$rows->count()===2)
+            ->assertSeeText('Audited');
     }
 
     public function test_analysis_with_no_scores_does_not_invent_averages(): void
