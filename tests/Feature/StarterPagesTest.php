@@ -61,6 +61,8 @@ class StarterPagesTest extends TestCase
         $this->actingAs($auditor)->get('/rankings?year=2026&session=2')->assertOk()->assertViewHas('rows',fn($rows)=>$rows->count()===1 && (float)$rows->first()['audit']->overall_score===5.0);
         $this->get('/analysis?year=2026&session=2')->assertOk();
         $u2=University::where('id','!=',$u->id)->firstOrFail();
+        $this->get(route('comparison.index',['year'=>2026,'session'=>2,'universities'=>[$u->id,$u2->id]]))->assertOk()->assertViewHas('selected',fn($items)=>$items->isEmpty());
+        $this->post('/audits',$this->payload($u2,'2026-08-02',4))->assertRedirect();
         $this->get(route('comparison.index',['year'=>2026,'session'=>2,'universities'=>[$u->id,$u2->id]]))->assertOk()->assertViewHas('selected',fn($items)=>$items->count()===2);
         $this->put(route('audits.update',$audit),$this->payload($u,'2026-02-01',4))->assertRedirect();
         $this->assertNull($audit->fresh()->published_at);
