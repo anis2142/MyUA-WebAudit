@@ -28,6 +28,7 @@
         <div class="card-body">
 
             <form action="{{ route('audits.index') }}" method="GET">
+                <div class="ua-filter mb-3">@include('partials.period-fields')</div>
                 <div class="row g-2">
 
                     <div class="col-md-6">
@@ -86,7 +87,7 @@
                             <th>Audit Date</th>
                             <th>Overall Score</th>
                             <th>Percentage</th>
-                            <th>Performance</th>
+                            <th>Performance</th><th>Publication</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
@@ -123,9 +124,10 @@
 
                                     <span class="badge bg-{{ $tierClass }}">
                                         {{ $audit->performance_tier }}
-                                    </span>
+                                    </span><div>@include('partials.stars',['score'=>$audit->overall_score])</div>
                                 </td>
 
+                                <td>{{ $audit->published_at ? 'Published' : 'Private' }}</td>
                                 <td>
                                     <div class="d-flex gap-1">
 
@@ -159,7 +161,7 @@
 
                         @empty
                             <tr>
-                                <td colspan="7" class="text-center py-4 text-secondary">
+                                <td colspan="8" class="text-center py-4 text-secondary">
                                     No audit records found.
                                 </td>
                             </tr>

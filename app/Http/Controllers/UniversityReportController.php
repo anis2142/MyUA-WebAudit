@@ -2,14 +2,21 @@
 
 namespace App\Http\Controllers;
 
-// Person 5 — university-management.
+use App\Models\Audit;
+use App\Services\AuditPeriod;
+use App\Services\RankingService;
+use App\Services\PdfReport;
+use Illuminate\Http\Request;
+
 class UniversityReportController extends Controller
 {
-    // TODO: implement PDF export; coordinate installation of DomPDF with PM.
-
-    public function download(string $audit)
+    public function download(Request $request, Audit $audit, RankingService $ranking, PdfReport $pdf)
     {
-        // TODO: semak auth/permission, bina data report dan render DomPDF.
-        abort(501, 'PDF export is not implemented yet.');
+        abort_unless($request->user()->role==='admin' || (int)$audit->user_id===(int)$request->user()->id,403);
+        $audit->load(['university','user','scores']);
+        $period = new AuditPeriod($audit->audit_date->year, $audit->audit_date->month <= 6 ? 1 : 2);
+        $criteria = config('audit.criteria');
+        $clusterAverage = $ranking->rankedUniversities($period)->where('university.cluster',$audit->university->cluster)->avg('audit.overall_score');
+        return $pdf->download('reports.university',compact('audit','period','criteria','clusterAverage'),'MyUA-Audit-'.$audit->id.'.pdf');
     }
 }

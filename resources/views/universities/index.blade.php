@@ -17,7 +17,7 @@
     .badge-Focused { background: #b45309; }
     .pilihan { outline: 4px solid #f59e0b; }
     #grid.senarai > .item { width: 100%; }
-    .bintang { border: 0; background: none; font-size: 1.6rem; line-height: 1; color: #f59e0b; }
+    .bintang { border: 0; background: none; font-size: 1.6rem; line-height: 1; color: #536982; }
     .lompat { outline: 4px solid #f59e0b; transform: scale(1.05); }
     .tirai { position: fixed; inset: 0; background: rgba(15, 23, 42, .65); z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 16px; }
     .tirai[hidden] { display: none; }
@@ -31,9 +31,12 @@
 @section('content')
 <div class="hero p-4 p-md-5 mb-4">
     <h1 class="h2">University Directory</h1>
-    <p class="mb-0">Explore Malaysia's public universities. Click a cluster, type to search, or try a random pick.</p>
+    <p class="mb-0">Explore Malaysia's public universities and their website performance.</p>
+    @if(auth()->user()?->role==='admin')<a class="btn btn-primary mt-3" href="{{ route('universities.create') }}">+ Add university</a>@endif
 </div>
 
+@if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
+<form method="GET" class="ua-filter card p-3 mb-4">@include('partials.period-fields')<button class="btn btn-primary">Apply session</button></form>
 <div class="row g-3 mb-4">
     <div class="col-6 col-md-3">
         <button type="button" class="card shadow-sm stat active p-3" data-cluster="">
@@ -54,7 +57,7 @@
 <div class="d-flex flex-wrap gap-2 mb-3">
     <input type="search" id="cari" class="form-control flex-grow-1 w-auto" placeholder="Type a name, acronym or location..." aria-label="Search universities">
     <button type="button" id="rawak" class="btn btn-primary">🎰 Spin &amp; Pick</button>
-    <button type="button" id="kegemaran" class="btn btn-outline-warning">⭐ My Favourites (<span id="bil">0</span>)</button>
+    <button type="button" id="kegemaran" class="btn btn-outline-warning">♡ My Favourites (<span id="bil">0</span>)</button>
     <button type="button" id="tukar" class="btn btn-outline-secondary">List View</button>
 </div>
 
@@ -64,7 +67,7 @@
     @foreach ($universities as $university)
         <div class="col-sm-6 col-lg-4 item" data-cluster="{{ $university->cluster }}" data-id="{{ $university->id }}"
              data-acronym="{{ $university->acronym }}" data-name="{{ $university->name }}"
-             data-url="{{ route('universities.show', $university->id) }}"
+             data-url="{{ route('universities.show', ['university'=>$university->id]+$period->params()) }}"
              data-text="{{ Str::lower($university->name.' '.$university->acronym.' '.$university->location) }}">
             <div class="card uni-card shadow-sm h-100">
                 <div class="card-body">
@@ -72,10 +75,14 @@
                         <span class="badge badge-{{ $university->cluster }} mb-2">{{ $university->cluster }}</span>
                         <button type="button" class="bintang" aria-label="Favourite {{ $university->acronym }}" aria-pressed="false">☆</button>
                     </div>
-                    <h2 class="h4 mb-1">{{ $university->acronym }}</h2>
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                    @if($university->logo)<img class="ua-university-logo" src="{{ asset('storage/'.$university->logo) }}" alt="{{ $university->acronym }} logo">@endif
+                    <h2 class="h4 mb-1">{{ $university->acronym }}</h2></div>
+                    @php($result=$ratings->get($university->id))
+                    <div class="mb-2">@include('partials.stars',['score'=>$result['audit']->overall_score??null]) @if($result)<strong>{{ number_format($result['audit']->overall_score,2) }}/5</strong>@endif</div>
                     <p class="mb-1">{{ $university->name }}</p>
                     <p class="text-secondary">📍 {{ $university->location }}</p>
-                    <a href="{{ route('universities.show', $university->id) }}" class="btn btn-sm btn-primary">Details</a>
+                    <a href="{{ route('universities.show', ['university'=>$university->id]+$period->params()) }}" class="btn btn-sm btn-primary">Details</a>
                     <a href="{{ $university->website_url }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Website</a>
                 </div>
             </div>
@@ -99,8 +106,7 @@
 
 @push('scripts')
 <script>
-    // Remove old ?search= from the address so all universities load.
-    if (location.search) location.replace(location.pathname);
+
 
     const cari = document.getElementById('cari');
     const grid = document.getElementById('grid');
@@ -118,7 +124,7 @@
         items.forEach(item => {
             const ada = fav.includes(item.dataset.id);
             const bintang = item.querySelector('.bintang');
-            bintang.textContent = ada ? '★' : '☆';
+            bintang.textContent = ada ? '♥' : '♡';
             bintang.setAttribute('aria-pressed', ada);
         });
         document.getElementById('bil').textContent = fav.length;
@@ -204,6 +210,8 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape') tutup(); });
 
     lukisBintang();
+    cari.value = new URLSearchParams(location.search).get('search') || '';
+    tapis();
 
     document.getElementById('tukar').addEventListener('click', event => {
         const senarai = grid.classList.toggle('senarai');

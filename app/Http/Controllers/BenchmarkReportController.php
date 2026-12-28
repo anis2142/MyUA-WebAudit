@@ -2,14 +2,21 @@
 
 namespace App\Http\Controllers;
 
-// Person 4 — benchmarking.
+use App\Services\AuditPeriod;
+use App\Services\RankingService;
+use App\Services\BenchmarkService;
+use App\Services\PdfReport;
+use Illuminate\Http\Request;
+
 class BenchmarkReportController extends Controller
 {
-    // TODO: implement PDF export; coordinate installation of DomPDF with PM.
-
-    public function download()
+    public function download(Request $request, RankingService $ranking, BenchmarkService $benchmark, PdfReport $pdf)
     {
-        // TODO: semak auth/permission, bina data report dan render DomPDF.
-        abort(501, 'PDF export is not implemented yet.');
+        $public = !$request->user() || $request->boolean('public');
+        $period = AuditPeriod::fromRequest($request,$public);
+        $rows = $ranking->rankedUniversities($period,$public);
+        $clusters = $benchmark->clusters($rows);
+        $criteria = config('audit.criteria');
+        return $pdf->download('reports.benchmarking',compact('rows','clusters','period','criteria','public'),'MyUA-Benchmark-'.$period->year.'-S'.$period->session.'.pdf',true);
     }
 }

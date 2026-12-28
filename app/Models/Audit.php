@@ -12,8 +12,24 @@ class Audit extends Model
         'audit_date',
         'overall_score',
         'percentage',
-        'performance_tier'
+        'performance_tier',
+        'published_at'
     ];
+
+    protected function casts(): array
+    {
+        return ['audit_date' => 'date', 'published_at' => 'datetime'];
+    }
+
+    public function getStarsAttribute(): ?int
+    {
+        return $this->overall_score >= 1 ? min(5, (int) round((float) $this->overall_score)) : null;
+    }
+
+    public function getSessionLabelAttribute(): string
+    {
+        return $this->audit_date->year . ' · Session ' . ($this->audit_date->month <= 6 ? 1 : 2);
+    }
 
     public function university()
     {

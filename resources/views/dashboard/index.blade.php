@@ -20,6 +20,18 @@
         @endif
     </section>
 
+    <form method="GET" class="ua-filter card p-3">
+        @include('partials.period-fields')
+        <button class="btn btn-primary">Apply session</button>
+    </form>
+    <div class="ua-session-strip">
+        @foreach($sessionProgress as $item)
+        <a class="ua-session-card {{ $period->session===$item['session']?'selected':'' }}" href="{{ route('dashboard.index',['year'=>$period->year,'session'=>$item['session']]) }}">
+            <span><strong>Session {{ $item['session'] }}</strong><small>{{ $item['session']===1?'January – June':'July – December' }}</small></span>
+            <span><strong>{{ $item['completed'] }} / {{ $item['total'] }}</strong><small>universities audited</small></span>
+        </a>
+        @endforeach
+    </div>
     <div class="ua-stat-grid">
         <article class="ua-stat">
             <div class="ua-stat-top">
@@ -125,7 +137,7 @@
                     <h2 id="cluster-title">Cluster overview</h2>
                     <p>Coverage and average index</p>
                 </div>
-                <a class="ua-panel-link" href="{{ route('benchmarking.index') }}">Compare &rarr;</a>
+                <a class="ua-panel-link" href="{{ route('benchmarking.index', $period->params()) }}">Compare &rarr;</a>
             </div>
 
             <div class="ua-cluster-list">
@@ -147,7 +159,7 @@
                         <p>
                             @if ($cluster['audited'] > 0)
                                 <span>{{ $cluster['audited'] }} of {{ $cluster['total'] }} universities audited</span>
-                                <strong>{{ $cluster['coverage'] }}%</strong>
+
                             @else
                                 <span>{{ $cluster['total'] }} {{ $cluster['total'] === 1 ? 'university' : 'universities' }}</span>
                                 <span class="ua-not-audited">Not audited yet</span>
@@ -192,7 +204,7 @@
                                 <td>{{ \Illuminate\Support\Carbon::parse($audit->audit_date)->format('d M Y') }}</td>
                                 <td>
                                     @if ($audit->overall_score >= 1)
-                                        {{ number_format($audit->overall_score, 2) }}
+                                        {{ number_format($audit->overall_score, 2) }} @include('partials.stars', ['score'=>$audit->overall_score])
                                     @else
                                         <span class="ua-unavailable" aria-label="Score not available">—</span>
                                     @endif

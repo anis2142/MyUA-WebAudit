@@ -21,7 +21,7 @@ class DashboardTest extends TestCase
     public function test_dashboard_displays_empty_state_without_invented_scores(): void
     {
         $response = $this->actingAs(User::factory()->create())
-            ->get(route('dashboard.index'));
+            ->get(route('dashboard.index', ['year'=>2026,'session'=>2]));
 
         $response->assertOk()
             ->assertViewHas('nationalIndex', null)

@@ -6,6 +6,9 @@ use App\Models\Audit;
 use App\Models\AuditScore;
 use App\Models\University;
 use App\Services\ScoringService;
+use App\Services\AuditPeriod;
+use App\Services\RankingService;
+use App\Services\HttpsCheck;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -22,8 +25,9 @@ class AuditController extends Controller
     // Display audit records belonging to the logged-in user.
     public function index(Request $request)
     {
-        $query = Audit::with(['university', 'user', 'scores'])
-            ->where('user_id', auth()->id());
+        $period = AuditPeriod::fromRequest($request);
+        $query = $period->apply(Audit::with(['university', 'user', 'scores']))
+            ->when($request->user()->role !== 'admin', fn ($q) => $q->where('user_id', auth()->id()));
 
         if ($request->filled('search')) {
             $search = $request->search;
@@ -46,11 +50,11 @@ class AuditController extends Controller
 
         $clusters = config('audit.clusters', []);
 
-        return view('audits.index', compact('audits', 'clusters'));
+        return view('audits.index', compact('audits', 'clusters', 'period'));
     }
 
     // Display the audit creation form.
-    public function create()
+    public function create(Request $request)
     {
         $criteria = config('audit.criteria', []);
         $universities = University::orderBy('name')->get();
@@ -65,6 +69,7 @@ class AuditController extends Controller
         $validated = $this->validateAudit($request, $criteria);
 
         $audit = DB::transaction(function () use ($validated, $criteria) {
+            University::query()->lockForUpdate()->findOrFail($validated['university_id']);
             $averages = [];
 
             foreach ($criteria as $key => $category) {
@@ -113,14 +118,18 @@ class AuditController extends Controller
     }
 
     // Display one audit record.
-    public function show(Audit $audit)
+    public function show(Audit $audit, RankingService $ranking)
     {
         $this->checkOwnership($audit);
 
         $audit->load(['university', 'user', 'scores']);
         $criteria = config('audit.criteria', []);
 
-        return view('audits.show', compact('audit', 'criteria'));
+        $period = new AuditPeriod($audit->audit_date->year, $audit->audit_date->month <= 6 ? 1 : 2);
+        $clusterRows = $ranking->rankedUniversities($period)->where('university.cluster', $audit->university->cluster);
+        $clusterAverage = $clusterRows->avg('audit.overall_score');
+        $criterionAverages = app(\App\Services\BenchmarkService::class)->criteria($clusterRows);
+        return view('audits.show', compact('audit', 'criteria', 'clusterAverage','criterionAverages'));
     }
 
     // Display the edit form.
@@ -148,6 +157,7 @@ class AuditController extends Controller
         $validated = $this->validateAudit($request, $criteria);
 
         DB::transaction(function () use ($validated, $criteria, $audit) {
+            University::query()->lockForUpdate()->findOrFail($validated['university_id']);
             $averages = [];
 
             foreach ($criteria as $key => $category) {
@@ -165,6 +175,7 @@ class AuditController extends Controller
             );
 
             $audit->update([
+                'published_at' => null,
                 'university_id' => $validated['university_id'],
                 'audit_date' => $validated['audit_date'],
                 'overall_score' => $overall,
@@ -208,6 +219,27 @@ class AuditController extends Controller
             ->with('success', 'Audit deleted successfully.');
     }
 
+    public function publication(Request $request, Audit $audit)
+    {
+        abort_unless($request->user()->role === 'admin', 403);
+        $data = $request->validate(['publish' => 'required|boolean']);
+        DB::transaction(function () use ($audit, $data) {
+            $record = Audit::query()->lockForUpdate()->findOrFail($audit->id);
+            if ($data['publish']) {
+                $categories = array_keys(config('audit.criteria'));
+                $valid = $record->scores()->whereIn('category', $categories)->whereBetween('score_1', [1,5])->whereBetween('score_2', [1,5])->whereBetween('score_3', [1,5])->count();
+                abort_unless($valid === count($categories) && $record->scores()->count() === count($categories) && $record->overall_score >= 1 && $record->overall_score <= 5, 422, 'Complete the audit first.');
+            }
+            $record->update(['published_at' => $data['publish'] ? now() : null]);
+        });
+        return back()->with('success', $data['publish'] ? 'Result published.' : 'Result unpublished.');
+    }
+
+    public function checkHttps(University $university, HttpsCheck $check)
+    {
+        return response()->json($check->suggest($university->website_url));
+    }
+
     // Validate all five categories and their three scores.
     private function validateAudit(Request $request, array $criteria): array
     {
@@ -219,7 +251,7 @@ class AuditController extends Controller
 
         $rules = [
             'university_id' => ['required', 'integer', 'exists:universities,id'],
-            'audit_date' => ['required', 'date'],
+            'audit_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:2000-01-01', 'before_or_equal:2100-12-31'],
             'scores' => ['required', 'array'],
         ];
 
@@ -238,7 +270,7 @@ class AuditController extends Controller
     private function checkOwnership(Audit $audit): void
     {
         abort_unless(
-            auth()->check() && $audit->user_id === auth()->id(),
+            auth()->check() && (auth()->user()->role === 'admin' || (int) $audit->user_id === (int) auth()->id()),
             403,
             'You are not authorized to access this audit.'
         );

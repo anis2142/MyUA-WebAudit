@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Audit;
 use App\Models\University;
 use App\Services\RankingService;
+use App\Services\AuditPeriod;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
@@ -12,10 +13,15 @@ class DashboardController extends Controller
 {
     public function index(Request $request, RankingService $rankingService): View
     {
-        $rankings = $rankingService->rankedUniversities();
+        $period = AuditPeriod::fromRequest($request);
+        $rankings = $rankingService->rankedUniversities($period);
         $totalUniversities = University::count();
         $auditedUniversities = $rankings->count();
-        $totalAudits = Audit::count();
+        $sessionProgress = collect([1,2])->map(function ($session) use ($period, $rankingService, $totalUniversities, $auditedUniversities) {
+            $count = $session === $period->session ? $auditedUniversities : $rankingService->rankedUniversities(new AuditPeriod($period->year,$session))->count();
+            return ['session'=>$session,'completed'=>$count,'total'=>$totalUniversities];
+        });
+        $totalAudits = $period->apply(Audit::query())->count();
         $nationalIndex = $rankings->avg('audit.overall_score');
         $coverage = $totalUniversities > 0
             ? round($auditedUniversities / $totalUniversities * 100)
@@ -62,7 +68,7 @@ class DashboardController extends Controller
         })->values();
 
         // Audit details are private to their owner in the existing audit module.
-        $recentAudits = Audit::query()
+        $recentAudits = $period->apply(Audit::query())
             ->with('university')
             ->where('user_id', $request->user()->id)
             ->orderByDesc('audit_date')
@@ -71,6 +77,8 @@ class DashboardController extends Controller
             ->get();
 
         return view('dashboard.index', compact(
+            'period',
+            'sessionProgress',
             'totalUniversities',
             'auditedUniversities',
             'totalAudits',

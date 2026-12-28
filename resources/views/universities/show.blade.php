@@ -38,9 +38,10 @@
         'UPNM' => "Focuses on defence studies and produces military officers.",
     ];
 @endphp
-
+@if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
+@if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
 <div class="hero p-4 p-md-5 mb-4 d-flex flex-wrap align-items-center gap-4">
-    <div class="bulatan d-flex align-items-center justify-content-center">{{ $university->acronym }}</div>
+    <div class="bulatan d-flex align-items-center justify-content-center">@if($university->logo)<img class="ua-university-logo" src="{{ asset('storage/'.$university->logo) }}" alt="{{ $university->acronym }} logo">@else{{ $university->acronym }}@endif</div>
     <div class="flex-grow-1">
         <h1 class="h2 mb-2">{{ $university->name }}</h1>
         <span class="badge text-bg-light">{{ $university->cluster }}</span>
@@ -65,7 +66,9 @@
                     @endforeach
                 </div>
 
-                <p class="mb-0">Audits recorded: <strong>{{ $university->audits()->count() }}</strong></p>
+                <p class="mb-0">{{ $period->label() }}</p>
+                <p>@include('partials.stars',['score'=>$rating['audit']->overall_score??null]) @if($rating)<strong>{{ number_format($rating['audit']->overall_score,2) }}/5 · {{ $rating['audit']->performance_tier }}</strong>@endif</p>
+                @auth<a class="btn btn-primary" href="{{ route('audits.create',['university_id'=>$university->id]) }}">Audit this university</a>@endauth
             </div>
         </div>
     </div>
@@ -85,6 +88,13 @@
     </div>
 </div>
 
+<form method="GET" class="ua-filter card p-3 mb-3">@include('partials.period-fields')<button class="btn btn-primary">Apply session</button></form>
+@if($rating)
+<div class="card p-3 mb-4"><h2 class="h5">Audit performance by criterion</h2><div class="table-responsive"><table class="table"><thead><tr><th>Criterion</th><th>Score / 5</th></tr></thead><tbody>@foreach(config('audit.criteria') as $key=>$criterion)<tr><td>{{ $criterion['label'] }}</td><td>{{ number_format($rating['audit']->scores->firstWhere('category',$key)->average_score,2) }}</td></tr>@endforeach</tbody></table></div><p class="mb-0">National rank: #{{ $rating['national_rank'] }} · Cluster rank: #{{ $rating['cluster_rank'] }}</p></div>
+@endif
+@if(auth()->user()?->role==='admin')
+<div class="d-flex gap-2 mb-3"><a href="{{ route('universities.edit',$university) }}" class="btn btn-outline-primary">Edit university</a><form method="POST" action="{{ route('universities.destroy',$university) }}" onsubmit="return confirm('Delete this university?')">@csrf @method('DELETE')<button class="btn btn-outline-danger">Delete</button></form></div>
+@endif
 @php
     $sebelum = \App\Models\University::where('name', '<', $university->name)->orderByDesc('name')->first();
     $selepas = \App\Models\University::where('name', '>', $university->name)->orderBy('name')->first();
@@ -143,7 +153,7 @@
     const butangFav = document.createElement('button');
     butangFav.type = 'button';
     butangFav.className = 'btn btn-warning';
-    const tulisFav = () => butangFav.textContent = kegemaran.includes(idUni) ? '★ Favourited' : '☆ Add to Favourites';
+    const tulisFav = () => butangFav.textContent = kegemaran.includes(idUni) ? '♥ Favourited' : '♡ Add to Favourites';
     butangFav.addEventListener('click', () => {
         kegemaran = kegemaran.includes(idUni) ? kegemaran.filter(x => x !== idUni) : [...kegemaran, idUni];
         try { localStorage.setItem('favUni', JSON.stringify(kegemaran)); } catch (e) {}

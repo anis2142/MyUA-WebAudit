@@ -13,7 +13,8 @@
             </p>
         </div>
 
-        <div class="d-flex gap-2">
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-primary" href="{{ route('reports.audits.pdf',$audit) }}">Export PDF</a>
             <a href="{{ route('audits.edit', $audit) }}"
                 class="btn btn-primary">
                 Edit Audit
@@ -32,6 +33,12 @@
         </div>
     @endif
 
+    <div class="card p-3 mb-4 d-flex flex-row flex-wrap justify-content-between align-items-center gap-2">
+        <div><strong>{{ $audit->session_label }}</strong> · {{ $audit->published_at ? 'Published result' : 'Private result' }}<br><small class="text-secondary">Editing an audit returns it to private status.</small></div>
+        @if(auth()->user()->role==='admin')
+        <form method="POST" action="{{ route('audits.publication',$audit) }}">@csrf<input type="hidden" name="publish" value="{{ $audit->published_at ? 0 : 1 }}"><button class="btn btn-{{ $audit->published_at?'outline-secondary':'primary' }}">{{ $audit->published_at?'Unpublish':'Publish result' }}</button></form>
+        @endif
+    </div>
     {{-- Audit information --}}
     <div class="card shadow-sm mb-4">
         <div class="card-body p-4">
@@ -76,7 +83,7 @@
                         <p class="text-secondary mb-1">Overall Score</p>
                         <h2 class="mb-0">
                             {{ number_format($audit->overall_score, 2) }}/5
-                        </h2>
+                        </h2><div>@include('partials.stars',['score'=>$audit->overall_score])</div>
                     </div>
                 </div>
 
@@ -117,7 +124,7 @@
 
                     <span class="badge bg-primary">
                         Average:
-                        {{ number_format($categoryScore?->average_score ?? 0, 2) }}/5
+                        {{ $categoryScore ? number_format($categoryScore->average_score, 2).'/5' : '—' }}
                     </span>
                 </div>
 
@@ -147,6 +154,7 @@
                     </table>
                 </div>
 
+                <p class="small text-secondary">Cluster criterion average: {{ $criterionAverages[$key]===null?'—':number_format($criterionAverages[$key],2).'/5' }}</p>
                 <div class="mt-3">
                     <strong>Comments / Notes:</strong>
                     <p class="text-secondary mb-0">
@@ -199,7 +207,7 @@
             @else
                 <p class="text-secondary mt-3 mb-0">
                     Cluster comparison is unavailable because there are
-                    no other audit records for this cluster.
+                    no completed audit records for this cluster in this session.
                 </p>
             @endif
         </div>

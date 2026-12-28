@@ -16,7 +16,7 @@ class RankingService
      * national_rank (int), cluster_rank (int). Filter only after ranking.
      * Universities without a complete audit are excluded.
      */
-    public function rankedUniversities(): Collection
+    public function rankedUniversities(?AuditPeriod $period = null, bool $publishedOnly = false): Collection
     {
         $categories = array_keys(config('audit.criteria', []));
 
@@ -39,6 +39,9 @@ class RankingService
             ->orderByDesc('audit_date')
             ->orderByDesc('id')
             ->limit(1);
+
+        if ($period) $period->apply($latestAudit);
+        if ($publishedOnly) $latestAudit->whereNotNull('published_at');
 
         $auditIds = University::query()
             ->select('universities.id')
