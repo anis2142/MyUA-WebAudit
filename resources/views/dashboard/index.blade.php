@@ -10,7 +10,7 @@
 <div class="ua-dashboard">
     <section class="ua-hero" aria-labelledby="dashboard-title">
         <div>
-            <h1 id="dashboard-title">National website audit</h1>
+            <h1 id="dashboard-title">National Audit Dashboard</h1>
             <p>Monitor website quality and audit progress across Malaysia's public universities.</p>
         </div>
         @if ($totalAudits > 0)
@@ -68,7 +68,7 @@
     </div>
 
     <div class="ua-overview-grid">
-        <section class="ua-panel" aria-labelledby="ranking-title">
+        <section class="ua-panel ua-performance-panel" aria-labelledby="ranking-title">
             <div class="ua-panel-heading">
                 <div>
                     <h2 id="ranking-title">University performance</h2>
@@ -119,7 +119,7 @@
             @endif
         </section>
 
-        <section class="ua-panel" aria-labelledby="cluster-title">
+        <section class="ua-panel ua-clusters-panel" aria-labelledby="cluster-title">
             <div class="ua-panel-heading">
                 <div>
                     <h2 id="cluster-title">Cluster overview</h2>
@@ -141,8 +141,8 @@
                                 @endif
                             </span>
                         </div>
-                        <div class="ua-progress" role="progressbar" aria-label="{{ $cluster['name'] }} audit coverage" aria-valuenow="{{ $cluster['coverage'] }}" aria-valuemin="0" aria-valuemax="100">
-                            <div style="width: {{ $cluster['coverage'] }}%; background: {{ $cluster['color'] }}"></div>
+                        <div class="ua-ring" style="--ring-color: {{ $cluster['color'] }}; --ring-progress: {{ max(0, min(100, $cluster['coverage'])) }}%;" role="progressbar" aria-label="{{ $cluster['name'] }} audit coverage" aria-valuenow="{{ $cluster['coverage'] }}" aria-valuemin="0" aria-valuemax="100">
+                            <span>{{ $cluster['coverage'] }}%<small>coverage</small></span>
                         </div>
                         <p>
                             @if ($cluster['audited'] > 0)
@@ -157,7 +157,6 @@
                 @endforeach
             </div>
         </section>
-    </div>
 
     <section class="ua-panel ua-recent-panel" aria-labelledby="recent-title">
         <div class="ua-panel-heading">
@@ -207,6 +206,7 @@
             </div>
         @endif
     </section>
+    </div>
 </div>
 @endsection
 

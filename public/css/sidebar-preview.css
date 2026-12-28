@@ -1,0 +1,42 @@
+/* Isolated sidebar design experiment. No database or route changes. */
+body.ua-preview-shell { background:#edf2f7 !important; color:#162c46; min-height:100vh; }
+.ua-preview-shell .ua-sidebar { background:#172e46 !important; padding:16px; }
+.ua-sidebar-inner { width:100%; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; }
+.ua-sidebar .ua-brand { display:flex; align-items:center; gap:10px; color:#fff; font-size:1rem; font-weight:750; margin:0; white-space:normal; }
+.ua-brand-mark { display:grid; place-items:center; width:38px; height:38px; flex:0 0 38px; background:#36536f; border-radius:11px; font-size:.9rem; }
+.ua-brand small { display:block; font-size:.69rem; font-weight:400; color:#c3d4e4; margin-top:3px; }
+.ua-sidebar #mainNav { flex-basis:100%; }
+.ua-sidebar .nav-link { display:flex; align-items:center; gap:11px; padding:11px 12px; border-radius:9px; color:#d6e2ef; font-size:.9rem; margin:3px 0; }
+.ua-sidebar .nav-link:hover,.ua-sidebar .nav-link.active { color:#fff; background:#36536f; }
+.ua-sidebar .nav-link:focus-visible { outline:2px solid #93c5fd; outline-offset:2px; }
+.ua-nav-icon { width:20px; text-align:center; font-size:1.1rem; line-height:1; }
+.ua-nav-label { color:#b6c7d9; font-size:.7rem; text-transform:uppercase; letter-spacing:.09em; margin:20px 12px 8px; }
+.ua-sidebar-footer { color:#b6c7d9; font-size:.75rem; line-height:1.6; margin:24px 12px 0; }
+.ua-workspace { min-width:0; max-width:1600px; padding-inline:clamp(16px,2.5vw,36px); }
+.ua-preview-shell .ua-dashboard { gap:20px; }
+.ua-preview-shell .ua-hero { background:transparent; padding:0 0 6px; }
+.ua-preview-shell .ua-stat,.ua-preview-shell .ua-panel { border-radius:16px; box-shadow:0 4px 18px rgba(23,46,70,.055); }
+.ua-preview-shell .ua-stat { border-top-width:1px; padding:18px; }
+.ua-preview-shell .ua-stat-value { font-size:clamp(1.45rem,2.4vw,2rem); }
+.ua-preview-shell .ua-overview-grid { grid-template-columns:minmax(0,1fr) minmax(245px, .48fr); align-items:start; gap:20px; }
+.ua-performance-panel { grid-column:1; grid-row:1; }
+.ua-recent-panel { grid-column:1; grid-row:2; }
+.ua-preview-shell .ua-clusters-panel { grid-column:2; grid-row:1 / span 2; align-self:stretch; background:#e3ebf4; border-color:#d9e3ef; }
+.ua-preview-shell .ua-cluster-list { gap:12px; grid-template-rows:repeat(3,minmax(0,1fr)); }
+.ua-preview-shell .ua-cluster { background:#fff; border:1px solid #dce4ec; border-radius:13px; padding:14px; align-items:stretch; }
+.ua-preview-shell .ua-cluster:last-child { border-bottom:1px solid #dce4ec; }
+.ua-ring { width:88px; height:88px; margin:3px auto; border-radius:50%; display:grid; place-items:center; background:conic-gradient(var(--ring-color) var(--ring-progress),#e7edf4 0); }
+.ua-ring > span { width:72px; height:72px; border-radius:50%; background:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:750; font-size:1.1rem; line-height:1.1; color:#172e46; }
+.ua-ring small { font-size:.65rem; font-weight:500; color:#475569; margin-top:4px; }
+.ua-preview-shell .ua-cluster p { justify-content:center; text-align:center; }
+@media(min-width:992px) {
+ body.ua-preview-shell { display:grid; grid-template-columns:230px minmax(0,1fr); align-items:start; }
+ .ua-preview-shell .ua-sidebar { position:sticky; top:0; height:100vh; overflow-y:auto; align-items:flex-start; padding:24px 15px; }
+ .ua-sidebar-inner { display:flex; flex-direction:column; align-items:stretch; min-height:100%; }
+ .ua-sidebar .navbar-collapse { display:flex !important; flex-direction:column; align-items:stretch; flex:1; }
+ .ua-sidebar-footer { margin-top:auto; padding-top:30px; }
+ .ua-workspace { width:100%; margin-inline:auto; }
+}
+@media(max-width:1250px) and (min-width:992px) { .ua-preview-shell .ua-stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:1100px) { .ua-preview-shell .ua-overview-grid { grid-template-columns:minmax(0,1fr); } .ua-performance-panel,.ua-recent-panel,.ua-preview-shell .ua-clusters-panel { grid-column:auto; grid-row:auto; } }
+@media(max-width:575px) { .ua-preview-shell .ua-stat { padding:12px; } .ua-preview-shell .ua-panel { padding:16px; } }
