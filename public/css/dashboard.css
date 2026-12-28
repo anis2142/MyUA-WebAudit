@@ -56,9 +56,6 @@
 .ua-panel-heading p { color: var(--ua-muted); font-size: .875rem; margin: 0; }
 .ua-panel-link { white-space: nowrap; }
 
-.ua-legend { display: flex; flex-wrap: wrap; gap: 10px 18px; padding: 0 0 14px; font-size: .875rem; color: var(--ua-muted); }
-.ua-legend span, .ua-cluster h3 { display: flex; align-items: center; gap: 7px; }
-.ua-legend i, .ua-cluster h3 i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; flex: 0 0 10px; }
 .ua-chart-area { width: 100%; position: relative; }
 .ua-chart-area[hidden] { display: none !important; }
 .ua-ranking-details summary { cursor: pointer; color: #1d4ed8; font-size: .875rem; font-weight: 650; }
@@ -66,16 +63,6 @@
 
 .ua-progress { height: 7px; overflow: hidden; background: #e7edf4; border-radius: 999px; }
 .ua-progress > div { height: 100%; border-radius: inherit; }
-.ua-cluster-list { display: grid; grid-template-rows: repeat(3, 1fr); flex: 1; }
-.ua-cluster { display: flex; flex-direction: column; justify-content: center; padding: 15px 0; border-bottom: 1px solid var(--ua-line); }
-.ua-cluster:last-child { border-bottom: 0; }
-.ua-cluster-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-.ua-cluster h3 { font-size: .95rem; font-weight: 700; margin: 0; }
-.ua-cluster-index { font-weight: 750; color: var(--ua-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.ua-cluster-index small { font-size: .875rem; color: var(--ua-muted); font-weight: 500; }
-.ua-cluster p { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin: 8px 0 0; color: var(--ua-muted); font-size: .875rem; }
-.ua-cluster p strong { color: var(--ua-ink); }
-.ua-not-audited { color: var(--ua-muted); }
 
 .ua-empty { text-align: center; display: grid; justify-items: center; padding: 24px 12px; min-height: 220px; flex: 1; align-content: center; }
 .ua-empty-chart { display: flex; align-items: end; justify-content: center; gap: 6px; height: 64px; width: 64px; background: #edf3fa; border-radius: 14px; padding-bottom: 14px; margin-bottom: 17px; }

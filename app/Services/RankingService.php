@@ -13,7 +13,7 @@ class RankingService
      * Return one latest complete audit per university, ordered by national rank.
      *
      * Each row contains: university (University), audit (Audit with scores),
-     * national_rank (int), cluster_rank (int). Filter only after ranking.
+     * national_rank (int). Filter only after ranking.
      * Universities without a complete audit are excluded.
      */
     public function rankedUniversities(?AuditPeriod $period = null, bool $publishedOnly = false): Collection
@@ -68,17 +68,11 @@ class RankingService
             })
             ->values();
 
-        $clusterRanks = [];
-
-        return $audits->map(function (Audit $audit, int $index) use (&$clusterRanks): array {
-            $cluster = $audit->university->cluster;
-            $clusterRanks[$cluster] = ($clusterRanks[$cluster] ?? 0) + 1;
-
+        return $audits->map(function (Audit $audit, int $index): array {
             return [
                 'university' => $audit->university,
                 'audit' => $audit,
                 'national_rank' => $index + 1,
-                'cluster_rank' => $clusterRanks[$cluster],
             ];
         });
     }

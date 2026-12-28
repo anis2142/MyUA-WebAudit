@@ -5,7 +5,7 @@
 <form method="GET" class="card p-4 mb-4">
     <div class="ua-filter mb-3">@include('partials.period-fields')</div>
     <fieldset><legend class="h6">Select 2–4 universities</legend><div class="row g-2">
-        @foreach($universities as $university)<div class="col-6 col-md-4 col-xl-3"><label class="ua-compare-choice"><input type="checkbox" name="universities[]" value="{{ $university->id }}" @checked($selected->contains('id',$university->id))> <strong>{{ $university->acronym }}</strong><small class="text-secondary">{{ $university->cluster }}</small></label></div>@endforeach
+        @foreach($universities as $university)<div class="col-6 col-md-4 col-xl-3"><label class="ua-compare-choice"><input type="checkbox" name="universities[]" value="{{ $university->id }}" @checked($selected->contains('id',$university->id))> <strong>{{ $university->acronym }}</strong><small class="text-secondary">{{ $university->name }}</small></label></div>@endforeach
     </div></fieldset>
     @if($errors->any())<div class="alert alert-danger mt-3">{{ $errors->first() }}</div>@endif
     <button class="btn btn-primary align-self-start mt-3">Compare universities</button>
@@ -15,7 +15,6 @@
 <div class="card p-3"><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Criterion</th>@foreach($selected as $u)<th>{{ $u->acronym }}</th>@endforeach</tr></thead><tbody>
 @foreach($criteria as $key=>$criterion)<tr><th>{{ $criterion['label'] }}</th>@foreach($selected as $u)@php($value=($rankings->get($u->id)['audit'] ?? null)?->scores->firstWhere('category',$key)?->average_score)<td>{{ $value===null?'—':number_format($value,2) }}</td>@endforeach</tr>@endforeach
 <tr><th>Overall index</th>@foreach($selected as $u)@php($value=($rankings->get($u->id)['audit']??null)?->overall_score)<td><strong>{{ $value===null?'—':number_format($value,2) }}</strong><div>@include('partials.stars',['score'=>$value])</div></td>@endforeach</tr>
-<tr><th>Cluster average</th>@foreach($selected as $u)@php($value=$clusters->firstWhere('name',$u->cluster)['average']??null)<td>{{ $value===null?'—':number_format($value,2) }}</td>@endforeach</tr>
 </tbody></table></div></div>
 @else
 <div class="card p-5 text-center text-secondary">Choose universities above to compare their audit scores.</div>

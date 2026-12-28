@@ -31,9 +31,9 @@ class DashboardTest extends TestCase
     public function test_guest_statistics_and_session_progress_use_only_published_audits(): void
     {
         $auditor = User::factory()->create(['name' => 'Private Auditor']);
-        $um = $this->university('UM', 'Research');
-        $utm = $this->university('UTM', 'Research');
-        $this->university('UMK', 'Focused');
+        $um = $this->university('UM');
+        $utm = $this->university('UTM');
+        $this->university('UMK');
 
         $published = $this->audit($um, $auditor, '2026-02-01', 3);
         $published->update(['published_at' => now()]);
@@ -57,7 +57,7 @@ class DashboardTest extends TestCase
             ->assertDontSee('New Audit');
 
         $this->assertSame([1, 0], $response->viewData('sessionProgress')->pluck('completed')->all());
-        $this->assertEquals(3, $response->viewData('clusters')->firstWhere('name', 'Research')['average']);
+        $this->assertEquals(3, $response->viewData('criterionAverages')['ui_ux']);
 
         $this->get(route('dashboard.index', ['year'=>2026, 'session'=>2]))
             ->assertOk()
@@ -73,8 +73,8 @@ class DashboardTest extends TestCase
         $admin->role = 'admin';
         $admin->save();
         $auditor = User::factory()->create();
-        $um = $this->university('UM', 'Research');
-        $utm = $this->university('UTM', 'Research');
+        $um = $this->university('UM');
+        $utm = $this->university('UTM');
         $published = $this->audit($um, $auditor, '2026-08-01', 4);
         $published->update(['published_at' => now()]);
         $private = $this->audit($utm, $auditor, '2026-08-02', 5);
@@ -130,10 +130,10 @@ class DashboardTest extends TestCase
     {
         $user = User::factory()->create();
         $otherUser = User::factory()->create();
-        $um = $this->university('UM', 'Research');
-        $utm = $this->university('UTM', 'Research');
-        $uitm = $this->university('UiTM', 'Comprehensive');
-        $this->university('UMK', 'Focused');
+        $um = $this->university('UM');
+        $utm = $this->university('UTM');
+        $uitm = $this->university('UiTM');
+        $this->university('UMK');
 
         $this->audit($um, $user, '2026-12-20', 5);
         $this->audit($um, $user, '2026-12-22', 3);
@@ -164,22 +164,17 @@ class DashboardTest extends TestCase
         $this->assertSame(['UM', 'UTM', 'UiTM'], $rankings->pluck('university.acronym')->all());
         $this->assertSame($latest->id, $rankings[0]['audit']->id);
         $this->assertSame([1, 2, 3], $rankings->pluck('national_rank')->all());
-        $this->assertSame([1, 2, 1], $rankings->pluck('cluster_rank')->all());
-
-        $clusters = $response->viewData('clusters')->keyBy('name');
-        $this->assertEquals(4, $clusters['Research']['average']);
-        $this->assertEquals(2, $clusters['Comprehensive']['average']);
-        $this->assertNull($clusters['Focused']['average']);
+        $this->assertEquals(3.33, $response->viewData('criterionAverages')['ui_ux']);
+        $response->assertDontSee('Cluster overview');
         $this->assertFalse($response->viewData('recentAudits')->contains('id', $otherAudit->id));
         $response->assertDontSee(route('audits.show', $otherAudit->id));
     }
 
-    private function university(string $acronym, string $cluster): University
+    private function university(string $acronym): University
     {
         return University::create([
             'acronym' => $acronym,
             'name' => 'Test University ' . $acronym,
-            'cluster' => $cluster,
             'location' => 'Malaysia',
             'website_url' => 'https://example.com',
         ]);

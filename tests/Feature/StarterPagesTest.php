@@ -21,7 +21,8 @@ class StarterPagesTest extends TestCase
     {
         $this->seed(\Database\Seeders\UniversitySeeder::class);
         $this->assertDatabaseCount('universities',20);
-        foreach(['/dashboard','/results','/universities','/comparison','/benchmarking','/login','/register'] as $path) $this->get($path)->assertOk();
+        $this->assertFalse(\Illuminate\Support\Facades\Schema::hasColumn('universities', 'cluster'));
+        foreach(['/dashboard','/results','/universities','/comparison','/analysis','/benchmarking','/login','/register'] as $path) $this->get($path)->assertOk();
         foreach(['/rankings','/audits','/universities/create','/users'] as $path) $this->get($path)->assertRedirect(route('login'));
         $this->get('/')->assertRedirect(route('dashboard.index'));
         $this->get('/results')->assertOk()->assertSeeText('Results')->assertDontSee('Public Audit Results');
@@ -58,7 +59,7 @@ class StarterPagesTest extends TestCase
         $this->get('/results?year=2026&session=1')->assertOk()->assertViewHas('rows',fn($rows)=>$rows->count()===1)->assertDontSee('Private observation');
         $this->get('/results?year=2026&session=2')->assertOk()->assertViewHas('rows',fn($rows)=>$rows->isEmpty());
         $this->actingAs($auditor)->get('/rankings?year=2026&session=2')->assertOk()->assertViewHas('rows',fn($rows)=>$rows->count()===1 && (float)$rows->first()['audit']->overall_score===5.0);
-        $this->get('/benchmarking?year=2026&session=2')->assertOk();
+        $this->get('/analysis?year=2026&session=2')->assertOk();
         $u2=University::where('id','!=',$u->id)->firstOrFail();
         $this->get(route('comparison.index',['year'=>2026,'session'=>2,'universities'=>[$u->id,$u2->id]]))->assertOk()->assertViewHas('selected',fn($items)=>$items->count()===2);
         $this->put(route('audits.update',$audit),$this->payload($u,'2026-02-01',4))->assertRedirect();
@@ -75,7 +76,7 @@ class StarterPagesTest extends TestCase
         $data=$this->payload(University::firstOrFail(),'2026-08-01',6);
         $this->actingAs($user)->post('/audits',$data)->assertSessionHasErrors('scores.ui_ux.score_1');
         $this->assertDatabaseCount('audits',0);
-        $university=['name'=>'New university','acronym'=>'NEW','cluster'=>'Focused','location'=>'Malaysia','website_url'=>'https://example.com'];
+        $university=['name'=>'New university','acronym'=>'NEW','location'=>'Malaysia','website_url'=>'https://example.com'];
         $this->post('/universities',$university)->assertForbidden();
         $user->role='admin'; $user->save();
         $this->actingAs($user)->post('/universities',$university)->assertRedirect();

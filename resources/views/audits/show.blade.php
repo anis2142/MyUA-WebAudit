@@ -53,8 +53,8 @@
                 </div>
 
                 <div class="col-md-6 mb-3">
-                    <strong>Cluster:</strong>
-                    <p class="mb-0">{{ $audit->university->cluster }}</p>
+                    <strong>Location:</strong>
+                    <p class="mb-0">{{ $audit->university->location }}</p>
                 </div>
 
                 <div class="col-md-6 mb-3">
@@ -154,7 +154,7 @@
                     </table>
                 </div>
 
-                <p class="small text-secondary">Cluster criterion average: {{ $criterionAverages[$key]===null?'—':number_format($criterionAverages[$key],2).'/5' }}</p>
+                <p class="small text-secondary">National criterion average: {{ $criterionAverages[$key]===null?'—':number_format($criterionAverages[$key],2).'/5' }}</p>
                 <div class="mt-3">
                     <strong>Comments / Notes:</strong>
                     <p class="text-secondary mb-0">
@@ -166,14 +166,13 @@
         </div>
     @endforeach
 
-    {{-- Cluster comparison --}}
+    {{-- National average comparison --}}
     <div class="card shadow-sm mb-4">
         <div class="card-body p-4">
-            <h2 class="h5 mb-3">Cluster Average Comparison</h2>
+            <h2 class="h5 mb-3">National Average Comparison</h2>
 
             <p class="text-secondary">
-                Comparison with the average overall score of universities
-                in the {{ $audit->university->cluster }} cluster.
+                Comparison with the latest completed audits across all public universities in this session.
             </p>
 
             <div class="row">
@@ -185,29 +184,28 @@
                 </div>
 
                 <div class="col-md-6 mb-2">
-                    <strong>Cluster Average</strong>
+                    <strong>National Average</strong>
                     <p class="h4 mb-0">
-                        {{ isset($clusterAverage) && $clusterAverage !== null
-                            ? number_format($clusterAverage, 2) . '/5'
+                        {{ isset($nationalAverage) && $nationalAverage !== null
+                            ? number_format($nationalAverage, 2) . '/5'
                             : 'Not available' }}
                     </p>
                 </div>
             </div>
 
-            @if (isset($clusterAverage) && $clusterAverage !== null)
+            @if (isset($nationalAverage) && $nationalAverage !== null)
                 <p class="mt-3 mb-0">
-                    @if ($audit->overall_score > $clusterAverage)
-                        This university is performing above its cluster average.
-                    @elseif ($audit->overall_score < $clusterAverage)
-                        This university is performing below its cluster average.
+                    @if ($audit->overall_score > $nationalAverage)
+                        This university is performing above the national average.
+                    @elseif ($audit->overall_score < $nationalAverage)
+                        This university is performing below the national average.
                     @else
-                        This university is performing at the cluster average.
+                        This university is performing at the national average.
                     @endif
                 </p>
             @else
                 <p class="text-secondary mt-3 mb-0">
-                    Cluster comparison is unavailable because there are
-                    no completed audit records for this cluster in this session.
+                    The national average is unavailable because there are no completed audit records in this session.
                 </p>
             @endif
         </div>

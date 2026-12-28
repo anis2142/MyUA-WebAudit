@@ -31,26 +31,13 @@
                 <div class="ua-filter mb-3">@include('partials.period-fields')</div>
                 <div class="row g-2">
 
-                    <div class="col-md-6">
+                    <div class="col-md-10">
                         <input
                             type="text"
                             name="search"
                             class="form-control"
                             placeholder="Search university name or acronym..."
                             value="{{ request('search') }}">
-                    </div>
-
-                    <div class="col-md-4">
-                        <select name="cluster" class="form-select">
-                            <option value="">All Clusters</option>
-
-                            @foreach ($clusters as $cluster)
-                                <option value="{{ $cluster }}"
-                                    {{ request('cluster') == $cluster ? 'selected' : '' }}>
-                                    {{ $cluster }}
-                                </option>
-                            @endforeach
-                        </select>
                     </div>
 
                     <div class="col-md-2 d-grid">
@@ -61,7 +48,7 @@
 
                 </div>
 
-                @if (request()->filled('search') || request()->filled('cluster'))
+                @if (request()->filled('search'))
                     <div class="mt-2">
                         <a href="{{ route('audits.index') }}"
                             class="text-decoration-none">
@@ -83,7 +70,6 @@
                     <thead class="table-light">
                         <tr>
                             <th>University</th>
-                            <th>Cluster</th>
                             <th>Audit Date</th>
                             <th>Overall Score</th>
                             <th>Percentage</th>
@@ -101,8 +87,6 @@
                                         {{ $audit->university->acronym }}
                                     </div>
                                 </td>
-
-                                <td>{{ $audit->university->cluster }}</td>
 
                                 <td>
                                     {{ \Carbon\Carbon::parse($audit->audit_date)->format('d M Y') }}
@@ -161,7 +145,7 @@
 
                         @empty
                             <tr>
-                                <td colspan="8" class="text-center py-4 text-secondary">
+                                <td colspan="7" class="text-center py-4 text-secondary">
                                     No audit records found.
                                 </td>
                             </tr>

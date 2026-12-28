@@ -12,9 +12,6 @@
     .stat .number { font-size: 2rem; font-weight: 700; color: #1e3a5f; }
     .uni-card { transition: .25s; animation: muncul .4s ease both; }
     .uni-card:hover { transform: translateY(-6px); box-shadow: 0 12px 24px rgba(30, 58, 95, .18) !important; }
-    .badge-Research { background: #1d4ed8; }
-    .badge-Comprehensive { background: #0f766e; }
-    .badge-Focused { background: #b45309; }
     .pilihan { outline: 4px solid #f59e0b; }
     #grid.senarai > .item { width: 100%; }
     .bintang { border: 0; background: none; font-size: 1.6rem; line-height: 1; color: #536982; }
@@ -38,17 +35,15 @@
 @if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
 <form method="GET" class="ua-filter card p-3 mb-4">@include('partials.period-fields')<button class="btn btn-primary">Apply session</button></form>
 <div class="row g-3 mb-4">
-    <div class="col-6 col-md-3">
-        <button type="button" class="card shadow-sm stat active p-3" data-cluster="">
-            <span class="number" data-count="{{ $universities->count() }}">{{ $universities->count() }}</span>
-            <span>All</span>
-        </button>
-    </div>
-    @foreach ($clusters as $item)
-        <div class="col-6 col-md-3">
-            <button type="button" class="card shadow-sm stat p-3" data-cluster="{{ $item }}">
-                <span class="number" data-count="{{ $universities->where('cluster', $item)->count() }}">{{ $universities->where('cluster', $item)->count() }}</span>
-                <span>{{ $item }}</span>
+    @foreach ([
+        ['key'=>'all', 'count'=>$universities->count(), 'label'=>'All universities'],
+        ['key'=>'evaluated', 'count'=>$ratings->count(), 'label'=>auth()->guest() ? 'Published results' : 'Evaluated'],
+        ['key'=>'pending', 'count'=>max(0,$universities->count()-$ratings->count()), 'label'=>auth()->guest() ? 'No result yet' : 'Not audited yet'],
+    ] as $stat)
+        <div class="col-12 col-sm-4">
+            <button type="button" class="card shadow-sm stat {{ $stat['key']==='all'?'active':'' }} p-3" data-status="{{ $stat['key'] }}" aria-pressed="{{ $stat['key']==='all'?'true':'false' }}">
+                <span class="number" data-count="{{ $stat['count'] }}">{{ $stat['count'] }}</span>
+                <span>{{ $stat['label'] }}</span>
             </button>
         </div>
     @endforeach
@@ -65,19 +60,19 @@
 
 <div class="row g-3" id="grid">
     @foreach ($universities as $university)
-        <div class="col-sm-6 col-lg-4 item" data-cluster="{{ $university->cluster }}" data-id="{{ $university->id }}"
+        <div class="col-sm-6 col-lg-4 item" data-status="{{ $ratings->has($university->id) ? 'evaluated' : 'pending' }}" data-id="{{ $university->id }}"
              data-acronym="{{ $university->acronym }}" data-name="{{ $university->name }}"
              data-url="{{ route('universities.show', ['university'=>$university->id]+$period->params()) }}"
              data-text="{{ Str::lower($university->name.' '.$university->acronym.' '.$university->location) }}">
             <div class="card uni-card shadow-sm h-100">
                 <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <span class="badge badge-{{ $university->cluster }} mb-2">{{ $university->cluster }}</span>
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <div class="d-flex align-items-center gap-2">
+                            @if($university->logo)<img class="ua-university-logo" src="{{ asset('storage/'.$university->logo) }}" alt="{{ $university->acronym }} logo">@endif
+                            <h2 class="h4 mb-1">{{ $university->acronym }}</h2>
+                        </div>
                         <button type="button" class="bintang" aria-label="Favourite {{ $university->acronym }}" aria-pressed="false">☆</button>
                     </div>
-                    <div class="d-flex align-items-center gap-2 mb-2">
-                    @if($university->logo)<img class="ua-university-logo" src="{{ asset('storage/'.$university->logo) }}" alt="{{ $university->acronym }} logo">@endif
-                    <h2 class="h4 mb-1">{{ $university->acronym }}</h2></div>
                     @php($result=$ratings->get($university->id))
                     <div class="mb-2">@include('partials.stars',['score'=>$result['audit']->overall_score??null]) @if($result)<strong>{{ number_format($result['audit']->overall_score,2) }}/5</strong>@endif</div>
                     <p class="mb-1">{{ $university->name }}</p>
@@ -112,7 +107,7 @@
     const grid = document.getElementById('grid');
     const items = [...document.querySelectorAll('.item')];
     const stats = [...document.querySelectorAll('.stat')];
-    let cluster = '';
+    let statusFilter = 'all';
     let favSahaja = false;
     let berpusing = false;
 
@@ -135,7 +130,7 @@
         let jumlah = 0;
 
         items.forEach(item => {
-            const padan = item.dataset.text.includes(teks) && (cluster === '' || item.dataset.cluster === cluster)
+            const padan = item.dataset.text.includes(teks) && (statusFilter === 'all' || item.dataset.status === statusFilter)
                 && (!favSahaja || fav.includes(item.dataset.id));
             item.classList.toggle('d-none', !padan);
             item.querySelector('.card').classList.remove('pilihan');
@@ -149,8 +144,11 @@
     cari.addEventListener('input', tapis);
 
     stats.forEach(butang => butang.addEventListener('click', () => {
-        cluster = butang.dataset.cluster;
-        stats.forEach(s => s.classList.toggle('active', s === butang));
+        statusFilter = butang.dataset.status;
+        stats.forEach(s => {
+            s.classList.toggle('active', s === butang);
+            s.setAttribute('aria-pressed', String(s === butang));
+        });
         tapis();
     }));
 

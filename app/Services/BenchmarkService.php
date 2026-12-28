@@ -7,10 +7,6 @@ use Illuminate\Support\Collection;
 
 class BenchmarkService
 {
-    public const COLORS = ['Research'=>'#2563eb','Comprehensive'=>'#0f766e','Focused'=>'#a16207'];
-
-    public function __construct(private RankingService $ranking) {}
-
     public function criteria(Collection $rows): array
     {
         $out = [];
@@ -21,17 +17,40 @@ class BenchmarkService
         return $out;
     }
 
-    public function clusters(Collection $rankings): Collection
+    /**
+     * National analysis of the same latest qualifying audit per university.
+     * Missing audits are excluded and tied leading universities are retained.
+     */
+    public function analysis(Collection $rankings): array
     {
-        $totals = University::query()->selectRaw('cluster, count(*) as total')->groupBy('cluster')->pluck('total','cluster');
-        return collect(config('audit.clusters'))->map(function ($name) use ($rankings, $totals) {
-            $rows = $rankings->where('university.cluster', $name);
-            $total = (int) ($totals[$name] ?? 0);
-            return [
-                'name'=>$name, 'color'=>self::COLORS[$name], 'total'=>$total, 'audited'=>$rows->count(),
-                'coverage'=>$total ? round($rows->count() / $total * 100) : 0,
-                'average'=>$rows->avg('audit.overall_score'), 'criteria'=>$this->criteria($rows),
+        $averages = $this->criteria($rankings);
+        $details = [];
+        foreach (config('audit.criteria') as $key => $criterion) {
+            $values = $rankings->map(fn ($row) => [
+                'acronym' => $row['university']->acronym,
+                'score' => $row['audit']->scores->firstWhere('category', $key)?->average_score,
+            ])->filter(fn ($row) => $row['score'] !== null)->values();
+            $best = $values->isEmpty() ? null : (float) $values->max('score');
+
+            $details[$key] = [
+                'label' => $criterion['label'],
+                'average' => $averages[$key],
+                'best' => $best,
+                'leaders' => $best === null ? [] : $values->filter(fn ($row) => (float) $row['score'] === $best)->pluck('acronym')->all(),
             ];
-        });
+        }
+
+        $tiers = collect(['Exemplary', 'Good', 'Satisfactory', 'Needs Improvement'])->map(fn ($tier) => [
+            'label' => $tier,
+            'count' => $rankings->where('audit.performance_tier', $tier)->count(),
+        ])->values();
+
+        return [
+            'total' => University::count(),
+            'evaluated' => $rankings->count(),
+            'average' => $rankings->avg('audit.overall_score'),
+            'criteria' => $details,
+            'tiers' => $tiers,
+        ];
     }
 }

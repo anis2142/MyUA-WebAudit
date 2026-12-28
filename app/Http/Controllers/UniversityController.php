@@ -18,8 +18,7 @@ class UniversityController extends Controller
         $period = AuditPeriod::fromRequest($request, !$request->user());
         $universities = University::orderBy('name')->get();
         $ratings = $ranking->rankedUniversities($period, !$request->user())->keyBy('university.id');
-        $clusters = config('audit.clusters');
-        return view('universities.index', compact('universities','clusters','ratings','period'));
+        return view('universities.index', compact('universities','ratings','period'));
     }
     public function show(Request $request, University $university, RankingService $ranking)
     {
@@ -40,7 +39,6 @@ class UniversityController extends Controller
         $data = $request->validate([
             'name'=>'required|string|max:255',
             'acronym'=>['required','string','max:20', Rule::unique('universities','acronym')->ignore($university?->id)],
-            'cluster'=>['required', Rule::in(config('audit.clusters'))],
             'location'=>'required|string|max:255',
             'website_url'=>'required|url:http,https|max:255',
             'logo'=>'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',

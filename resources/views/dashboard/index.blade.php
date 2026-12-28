@@ -127,15 +127,10 @@
                     @endif
                 </div>
             @else
-                <div class="ua-legend" aria-label="Cluster colours">
-                    @foreach ($clusters as $cluster)
-                        <span><i style="background-color: {{ $cluster['color'] }}"></i>{{ $cluster['name'] }}</span>
-                    @endforeach
-                </div>
                 <div id="ua-ranking-chart" class="ua-chart-area" style="height: {{ max(240, $rankings->count() * 31 + 50) }}px" hidden>
                     <canvas id="ua-ranking-canvas"
                         role="img"
-                        aria-label="University website audit index by cluster, with values from one to five. The ranking table contains the exact values."
+                        aria-label="University website audit index, with values from one to five. The ranking table contains the exact values."
                         data-ranking="{{ json_encode($chartData, JSON_THROW_ON_ERROR) }}"></canvas>
                 </div>
                 <details class="ua-ranking-details mt-3" id="ua-ranking-fallback" open>
@@ -143,13 +138,12 @@
                     <div class="table-responsive mt-2">
                     <table class="table ua-ranking-table align-middle mb-0">
                         <caption class="caption-top">National university ranking</caption>
-                        <thead><tr><th scope="col">Rank</th><th scope="col">University</th><th scope="col">Cluster</th><th scope="col" class="text-end">Index / 5</th><th scope="col">Rating</th></tr></thead>
+                        <thead><tr><th scope="col">Rank</th><th scope="col">University</th><th scope="col" class="text-end">Index / 5</th><th scope="col">Rating</th></tr></thead>
                         <tbody>
                             @foreach ($rankings as $row)
                                 <tr>
                                     <td>{{ $row['national_rank'] }}</td>
                                     <td><strong>{{ $row['university']->acronym }}</strong><small>{{ $row['university']->name }}</small></td>
-                                    <td>{{ $row['university']->cluster }}</td>
                                     <td class="text-end">{{ number_format($row['audit']->overall_score, 2) }}</td>
                                     <td>@include('partials.stars', ['score'=>$row['audit']->overall_score])</td>
                                 </tr>
@@ -161,41 +155,30 @@
             @endif
         </section>
 
-        <section class="ua-panel ua-clusters-panel" aria-labelledby="cluster-title">
+        <section class="ua-panel ua-criteria-panel" aria-labelledby="criteria-title">
             <div class="ua-panel-heading">
                 <div>
-                    <h2 id="cluster-title">Cluster overview</h2>
-                    <p>{{ $public ? 'Published coverage and average index' : 'Coverage and average index' }}</p>
+                    <h2 id="criteria-title">Criteria overview</h2>
+                    <p>{{ $public ? 'Published national averages' : 'National averages' }} · out of 5</p>
                 </div>
-                <a class="ua-panel-link" href="{{ route('benchmarking.index', $period->params()) }}">Compare &rarr;</a>
+                <a class="ua-panel-link" href="{{ route('benchmarking.index', $period->params()) }}">Analysis &rarr;</a>
             </div>
-
-            <div class="ua-cluster-list">
-                @foreach ($clusters as $cluster)
-                    <article class="ua-cluster">
-                        <div class="ua-cluster-heading">
-                            <h3><i style="background: {{ $cluster['color'] }}" aria-hidden="true"></i>{{ $cluster['name'] }}</h3>
-                            <span class="ua-cluster-index">
-                                @if ($cluster['average'] !== null)
-                                    {{ number_format($cluster['average'], 2) }} <small>/ 5</small>
-                                @else
-                                    <span class="ua-unavailable" aria-label="{{ $public ? 'No published result' : 'Not audited yet' }}">—</span>
-                                @endif
-                            </span>
+            <div class="ua-criteria-list">
+                @foreach (config('audit.criteria') as $key => $criterion)
+                    @php($value = $criterionAverages[$key] ?? null)
+                    <div class="ua-criterion-card">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <strong class="ua-criterion-name">{{ $criterion['label'] }}</strong>
+                            <span class="ua-criterion-score">{{ $value === null ? '—' : number_format($value, 2) }}</span>
                         </div>
-                        <div class="ua-ring" style="--ring-color: {{ $cluster['color'] }}; --ring-progress: {{ max(0, min(100, $cluster['coverage'])) }}%;" role="progressbar" aria-label="{{ $cluster['name'] }} {{ $public ? 'published' : 'audit' }} coverage" aria-valuenow="{{ $cluster['coverage'] }}" aria-valuemin="0" aria-valuemax="100">
-                            <span>{{ $cluster['coverage'] }}%<small>coverage</small></span>
-                        </div>
-                        <p>
-                            @if ($cluster['audited'] > 0)
-                                <span>{{ $cluster['audited'] }} of {{ $cluster['total'] }} universities {{ $public ? 'with published results' : 'audited' }}</span>
-
-                            @else
-                                <span>{{ $cluster['total'] }} {{ $cluster['total'] === 1 ? 'university' : 'universities' }}</span>
-                                <span class="ua-not-audited">{{ $public ? 'No published results' : 'Not audited yet' }}</span>
-                            @endif
-                        </p>
-                    </article>
+                        @if($value !== null)
+                            <div class="ua-progress mt-3" role="progressbar" aria-label="{{ $criterion['label'] }} average score" aria-valuemin="0" aria-valuemax="5" aria-valuenow="{{ $value }}">
+                                <div style="width:{{ $value / 5 * 100 }}%; background:#2563eb"></div>
+                            </div>
+                        @else
+                            <p class="small text-secondary mb-0 mt-2">No scores yet</p>
+                        @endif
+                    </div>
                 @endforeach
             </div>
         </section>

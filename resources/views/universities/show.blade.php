@@ -17,10 +17,10 @@
 @php
     $sinopsis = [
         'UM' => "Malaysia's oldest university, offering a wide range of programmes and known for its research.",
-        'UKM' => "A research university that champions Malay as a language of knowledge.",
-        'USM' => "A research university in Penang, strong in science and sustainability.",
-        'UPM' => "Rooted in agricultural education, now a research university with diverse fields.",
-        'UTM' => "A research university known for engineering and technology.",
+        'UKM' => "A university that champions Malay as a language of knowledge.",
+        'USM' => "A university in Penang, strong in science and sustainability.",
+        'UPM' => "Rooted in agricultural education, now offering diverse fields of study.",
+        'UTM' => "A university known for engineering and technology.",
         'UiTM' => "A university with many campuses nationwide, providing education opportunities for Bumiputera.",
         'UIAM' => "A university that integrates knowledge with Islamic values, with students from many countries.",
         'UMS' => "A public university in Sabah, contributing to state development and Borneo environmental studies.",
@@ -44,8 +44,7 @@
     <div class="bulatan d-flex align-items-center justify-content-center">@if($university->logo)<img class="ua-university-logo" src="{{ asset('storage/'.$university->logo) }}" alt="{{ $university->acronym }} logo">@else{{ $university->acronym }}@endif</div>
     <div class="flex-grow-1">
         <h1 class="h2 mb-2">{{ $university->name }}</h1>
-        <span class="badge text-bg-light">{{ $university->cluster }}</span>
-        <span class="ms-2">📍 {{ $university->location }}</span>
+        <span>📍 {{ $university->location }}</span>
     </div>
     <a href="{{ $university->website_url }}" target="_blank" rel="noopener" class="btn btn-light">🌐 Visit Website</a>
 </div>
@@ -90,7 +89,7 @@
 
 <form method="GET" class="ua-filter card p-3 mb-3">@include('partials.period-fields')<button class="btn btn-primary">Apply session</button></form>
 @if($rating)
-<div class="card p-3 mb-4"><h2 class="h5">Audit performance by criterion</h2><div class="table-responsive"><table class="table"><thead><tr><th>Criterion</th><th>Score / 5</th></tr></thead><tbody>@foreach(config('audit.criteria') as $key=>$criterion)<tr><td>{{ $criterion['label'] }}</td><td>{{ number_format($rating['audit']->scores->firstWhere('category',$key)->average_score,2) }}</td></tr>@endforeach</tbody></table></div><p class="mb-0">National rank: #{{ $rating['national_rank'] }} · Cluster rank: #{{ $rating['cluster_rank'] }}</p></div>
+<div class="card p-3 mb-4"><h2 class="h5">Audit performance by criterion</h2><div class="table-responsive"><table class="table"><thead><tr><th>Criterion</th><th>Score / 5</th></tr></thead><tbody>@foreach(config('audit.criteria') as $key=>$criterion)<tr><td>{{ $criterion['label'] }}</td><td>{{ number_format($rating['audit']->scores->firstWhere('category',$key)->average_score,2) }}</td></tr>@endforeach</tbody></table></div><p class="mb-0">National rank: #{{ $rating['national_rank'] }}</p></div>
 @endif
 @if(auth()->user()?->role==='admin')
 <div class="d-flex gap-2 mb-3"><a href="{{ route('universities.edit',$university) }}" class="btn btn-outline-primary">Edit university</a><form method="POST" action="{{ route('universities.destroy',$university) }}" onsubmit="return confirm('Delete this university?')">@csrf @method('DELETE')<button class="btn btn-outline-danger">Delete</button></form></div>

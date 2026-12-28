@@ -16,7 +16,7 @@ class UniversityReportController extends Controller
         $audit->load(['university','user','scores']);
         $period = new AuditPeriod($audit->audit_date->year, $audit->audit_date->month <= 6 ? 1 : 2);
         $criteria = config('audit.criteria');
-        $clusterAverage = $ranking->rankedUniversities($period)->where('university.cluster',$audit->university->cluster)->avg('audit.overall_score');
-        return $pdf->download('reports.university',compact('audit','period','criteria','clusterAverage'),'MyUA-Audit-'.$audit->id.'.pdf');
+        $nationalAverage = $ranking->rankedUniversities($period)->avg('audit.overall_score');
+        return $pdf->download('reports.university',compact('audit','period','criteria','nationalAverage'),'MyUA-Audit-'.$audit->id.'.pdf');
     }
 }

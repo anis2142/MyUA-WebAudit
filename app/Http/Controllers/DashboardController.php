@@ -5,13 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\Audit;
 use App\Models\University;
 use App\Services\RankingService;
+use App\Services\BenchmarkService;
 use App\Services\AuditPeriod;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request, RankingService $rankingService): View
+    public function index(Request $request, RankingService $rankingService, BenchmarkService $benchmark): View
     {
         $user = $request->user();
         $public = $user === null;
@@ -39,43 +40,16 @@ class DashboardController extends Controller
             ? round($auditedUniversities / $totalUniversities * 100)
             : 0;
 
-        $clusterColors = [
-            'Research' => '#2563eb',
-            'Comprehensive' => '#0f766e',
-            'Focused' => '#a16207',
-        ];
+        $criterionAverages = $benchmark->criteria($rankings);
 
-        $clusterTotals = University::query()
-            ->selectRaw('cluster, COUNT(*) as total')
-            ->groupBy('cluster')
-            ->pluck('total', 'cluster');
-
-        $clusters = collect(config('audit.clusters', []))->map(function (string $cluster) use (
-            $rankings, $clusterTotals, $clusterColors
-        ): array {
-            $rows = $rankings->where('university.cluster', $cluster);
-            $total = (int) ($clusterTotals[$cluster] ?? 0);
-            $audited = $rows->count();
-
-            return [
-                'name' => $cluster,
-                'color' => $clusterColors[$cluster],
-                'total' => $total,
-                'audited' => $audited,
-                'coverage' => $total > 0 ? round($audited / $total * 100) : 0,
-                'average' => $rows->avg('audit.overall_score'),
-            ];
-        });
-
-        $chartData = $rankings->map(function (array $row) use ($clusterColors): array {
+        $chartData = $rankings->map(function (array $row): array {
             $university = $row['university'];
 
             return [
                 'label' => $university->acronym,
                 'name' => $university->name,
-                'cluster' => $university->cluster,
                 'score' => (float) $row['audit']->overall_score,
-                'color' => $clusterColors[$university->cluster] ?? '#64748b',
+                'color' => '#2563eb',
             ];
         })->values();
 
@@ -105,7 +79,7 @@ class DashboardController extends Controller
             'totalAudits',
             'nationalIndex',
             'coverage',
-            'clusters',
+            'criterionAverages',
             'chartData',
             'rankings',
             'recentAudits'

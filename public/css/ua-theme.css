@@ -7,9 +7,6 @@
     --ua-blue: #1e3a5f;
     --ua-card-radius: 12px;
     --ua-card-shadow: 0 3px 12px rgba(25, 53, 86, .045);
-    --ua-research: #2563eb;
-    --ua-comprehensive: #0f766e;
-    --ua-focused: #a16207;
 }
 
 body.ua-dashboard-page, body.ua-university-page {
@@ -86,17 +83,11 @@ body.ua-dashboard-page, body.ua-university-page {
     font-weight: 650;
     transition: background-color .15s, border-color .15s, box-shadow .15s;
 }
-.ua-university-page .stat[data-cluster="Research"] { --ua-stat-accent: var(--ua-research); }
-.ua-university-page .stat[data-cluster="Comprehensive"] { --ua-stat-accent: var(--ua-comprehensive); }
-.ua-university-page .stat[data-cluster="Focused"] { --ua-stat-accent: var(--ua-focused); }
 .ua-university-page .stat .number { color: var(--ua-ink); font-weight: 750; font-size: clamp(1.65rem, 3vw, 2.1rem); }
 .ua-university-page .stat.active { background: #eff5fc; border-color: var(--ua-stat-accent); border-top-width: 3px; }
 .ua-university-page .stat:hover { transform: none; box-shadow: 0 4px 12px rgba(25, 53, 86, .09) !important; }
 .ua-university-page .uni-card, .ua-university-page .info { animation: none; transition: box-shadow .15s; }
 .ua-university-page .uni-card:hover, .ua-university-page .info:hover { transform: none; box-shadow: 0 5px 16px rgba(25, 53, 86, .10) !important; }
-.ua-university-page .badge-Research { background: var(--ua-research); }
-.ua-university-page .badge-Comprehensive { background: var(--ua-comprehensive); }
-.ua-university-page .badge-Focused { background: var(--ua-focused); }
 .ua-university-page .badge { font-size: .875rem; font-weight: 650; }
 .ua-university-page .hero .bulatan {
     width: 72px;

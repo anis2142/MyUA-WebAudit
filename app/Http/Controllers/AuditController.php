@@ -38,19 +38,12 @@ class AuditController extends Controller
             });
         }
 
-        if ($request->filled('cluster')) {
-            $query->whereHas('university', function ($q) use ($request) {
-                $q->where('cluster', $request->cluster);
-            });
-        }
 
         $audits = $query->latest('audit_date')
             ->paginate(10)
             ->withQueryString();
 
-        $clusters = config('audit.clusters', []);
-
-        return view('audits.index', compact('audits', 'clusters', 'period'));
+        return view('audits.index', compact('audits', 'period'));
     }
 
     // Display the audit creation form.
@@ -126,10 +119,10 @@ class AuditController extends Controller
         $criteria = config('audit.criteria', []);
 
         $period = new AuditPeriod($audit->audit_date->year, $audit->audit_date->month <= 6 ? 1 : 2);
-        $clusterRows = $ranking->rankedUniversities($period)->where('university.cluster', $audit->university->cluster);
-        $clusterAverage = $clusterRows->avg('audit.overall_score');
-        $criterionAverages = app(\App\Services\BenchmarkService::class)->criteria($clusterRows);
-        return view('audits.show', compact('audit', 'criteria', 'clusterAverage','criterionAverages'));
+        $nationalRows = $ranking->rankedUniversities($period);
+        $nationalAverage = $nationalRows->avg('audit.overall_score');
+        $criterionAverages = app(\App\Services\BenchmarkService::class)->criteria($nationalRows);
+        return view('audits.show', compact('audit', 'criteria', 'nationalAverage','criterionAverages'));
     }
 
     // Display the edit form.

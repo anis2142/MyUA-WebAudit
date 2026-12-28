@@ -51,5 +51,4 @@ return [
         4 => 'Good',
         5 => 'Excellent',
     ],
-    'clusters' => ['Research', 'Comprehensive', 'Focused'],
 ];

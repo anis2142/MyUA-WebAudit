@@ -9,7 +9,6 @@ class University extends Model
     protected $fillable = [
         'name',
         'acronym',
-        'cluster',
         'location',
         'website_url',
         'logo'

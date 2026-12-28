@@ -50,8 +50,7 @@
                     tooltip: {
                         callbacks: {
                             title: items => rows[items[0].dataIndex].name,
-                            label: item => 'Index: ' + item.parsed.x.toFixed(2) + ' / 5.00',
-                            afterLabel: item => rows[item.dataIndex].cluster
+                            label: item => 'Index: ' + item.parsed.x.toFixed(2) + ' / 5.00'
                         }
                     }
                 }

@@ -26,7 +26,7 @@
                     ['results.index','results.*','Results','◉'],
                     ['universities.index','universities.*','Universities','▣'],
                     ['comparison.index','comparison.*','Comparison','⇄'],
-                    ['benchmarking.index','benchmarking.*','Cluster analysis','▤'],
+                    ['benchmarking.index','benchmarking.*','Analysis','▤'],
                 ];
                 if (auth()->check()) array_splice($navigation, 1, 0, [
                     ['rankings.index','rankings.*','National ranking','▤'],

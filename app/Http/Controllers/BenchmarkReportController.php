@@ -15,8 +15,8 @@ class BenchmarkReportController extends Controller
         $public = !$request->user() || $request->boolean('public');
         $period = AuditPeriod::fromRequest($request,$public);
         $rows = $ranking->rankedUniversities($period,$public);
-        $clusters = $benchmark->clusters($rows);
+        $analysis = $benchmark->analysis($rows);
         $criteria = config('audit.criteria');
-        return $pdf->download('reports.benchmarking',compact('rows','clusters','period','criteria','public'),'MyUA-Benchmark-'.$period->year.'-S'.$period->session.'.pdf',true);
+        return $pdf->download('reports.benchmarking',compact('rows','analysis','period','criteria','public'),'MyUA-Analysis-'.$period->year.'-S'.$period->session.'.pdf',true);
     }
 }
