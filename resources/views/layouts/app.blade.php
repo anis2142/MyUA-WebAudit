@@ -22,16 +22,16 @@
                 <div class="ua-nav-label">Workspace</div>
                 @php
                 $navigation = [
-                    ['results.index','results.*','Public results','◉'],
+                    ['dashboard.index','dashboard.*','Dashboard','▦'],
+                    ['results.index','results.*','Results','◉'],
                     ['universities.index','universities.*','Universities','▣'],
                     ['comparison.index','comparison.*','Comparison','⇄'],
                     ['benchmarking.index','benchmarking.*','Cluster analysis','▤'],
                 ];
-                if (auth()->check()) array_unshift($navigation,
-                    ['dashboard.index','dashboard.*','Dashboard','▦'],
+                if (auth()->check()) array_splice($navigation, 1, 0, [
                     ['rankings.index','rankings.*','National ranking','▤'],
-                    ['audits.index','audits.*','Audit management','✓']
-                );
+                    ['audits.index','audits.*','Audit management','✓'],
+                ]);
                 @endphp
                 @foreach ($navigation as [$routeName, $pattern, $label, $symbol])
                     <a class="nav-link {{ request()->routeIs($pattern) ? 'active' : '' }}" href="{{ route($routeName) }}" @if(request()->routeIs($pattern)) aria-current="page" @endif><span class="ua-nav-icon" aria-hidden="true">{{ $symbol }}</span>{{ $label }}</a>

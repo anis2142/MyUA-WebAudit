@@ -13,15 +13,27 @@ class DashboardController extends Controller
 {
     public function index(Request $request, RankingService $rankingService): View
     {
-        $period = AuditPeriod::fromRequest($request);
-        $rankings = $rankingService->rankedUniversities($period);
+        $user = $request->user();
+        $public = $user === null;
+        $isAdmin = $user?->role === 'admin';
+
+        // Guests may only see published, complete audits in every aggregate.
+        $period = AuditPeriod::fromRequest($request, $public);
+        $rankings = $rankingService->rankedUniversities($period, $public);
         $totalUniversities = University::count();
         $auditedUniversities = $rankings->count();
-        $sessionProgress = collect([1,2])->map(function ($session) use ($period, $rankingService, $totalUniversities, $auditedUniversities) {
-            $count = $session === $period->session ? $auditedUniversities : $rankingService->rankedUniversities(new AuditPeriod($period->year,$session))->count();
+        $sessionProgress = collect([1,2])->map(function ($session) use ($period, $rankingService, $totalUniversities, $auditedUniversities, $public) {
+            $count = $session === $period->session ? $auditedUniversities : $rankingService->rankedUniversities(new AuditPeriod($period->year,$session), $public)->count();
             return ['session'=>$session,'completed'=>$count,'total'=>$totalUniversities];
         });
-        $totalAudits = $period->apply(Audit::query())->count();
+        $totalAudits = $period->apply(Audit::query())
+            ->when($public, fn ($query) => $query->whereNotNull('published_at'))
+            ->count();
+        $pendingUniversities = max(0, $totalUniversities - $auditedUniversities);
+        $publishedLatestCount = $isAdmin
+            ? $rankings->filter(fn ($row) => $row['audit']->published_at !== null)->count()
+            : null;
+        $awaitingPublicationCount = $isAdmin ? $auditedUniversities - $publishedLatestCount : null;
         $nationalIndex = $rankings->avg('audit.overall_score');
         $coverage = $totalUniversities > 0
             ? round($auditedUniversities / $totalUniversities * 100)
@@ -67,16 +79,25 @@ class DashboardController extends Controller
             ];
         })->values();
 
-        // Audit details are private to their owner in the existing audit module.
-        $recentAudits = $period->apply(Audit::query())
-            ->with('university')
-            ->where('user_id', $request->user()->id)
-            ->orderByDesc('audit_date')
-            ->orderByDesc('id')
-            ->limit(5)
-            ->get();
+        // Guests have no access to individual audit records or auditor details.
+        // Auditors see their own history; administrators can review all records.
+        $recentAudits = collect();
+        if (!$public) {
+            $recentAudits = $period->apply(Audit::query())
+                ->with(['university', 'user'])
+                ->when(!$isAdmin, fn ($query) => $query->where('user_id', $user->id))
+                ->orderByDesc('audit_date')
+                ->orderByDesc('id')
+                ->limit(5)
+                ->get();
+        }
 
         return view('dashboard.index', compact(
+            'public',
+            'isAdmin',
+            'pendingUniversities',
+            'publishedLatestCount',
+            'awaitingPublicationCount',
             'period',
             'sessionProgress',
             'totalUniversities',

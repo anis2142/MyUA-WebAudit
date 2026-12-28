@@ -1,8 +1,8 @@
 @extends('layouts.app')
-@section('title', $public ? 'Public results' : 'National ranking')
+@section('title', $public ? 'Results' : 'National ranking')
 @section('content')
 <div class="ua-page-heading">
-    <div><h1>{{ $public ? 'Public Audit Results' : 'National Rankings' }}</h1><p>{{ $public ? 'Published website audit scores' : 'Latest completed audit for each university' }} · {{ $period->label() }}</p></div>
+    <div><h1>{{ $public ? 'Results' : 'National Rankings' }}</h1><p>{{ $public ? 'Published website audit scores' : 'Latest completed audit for each university' }} · {{ $period->label() }}</p></div>
     <a class="btn btn-outline-primary" href="{{ route('reports.benchmarking.pdf', $period->params() + ['public'=>$public ? 1 : 0]) }}">Export PDF</a>
 </div>
 <div class="ua-metrics mb-4">

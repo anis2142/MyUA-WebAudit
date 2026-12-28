@@ -21,8 +21,10 @@ class StarterPagesTest extends TestCase
     {
         $this->seed(\Database\Seeders\UniversitySeeder::class);
         $this->assertDatabaseCount('universities',20);
-        foreach(['/results','/universities','/comparison','/benchmarking','/login','/register'] as $path) $this->get($path)->assertOk();
-        foreach(['/dashboard','/rankings','/audits','/universities/create','/users'] as $path) $this->get($path)->assertRedirect(route('login'));
+        foreach(['/dashboard','/results','/universities','/comparison','/benchmarking','/login','/register'] as $path) $this->get($path)->assertOk();
+        foreach(['/rankings','/audits','/universities/create','/users'] as $path) $this->get($path)->assertRedirect(route('login'));
+        $this->get('/')->assertRedirect(route('dashboard.index'));
+        $this->get('/results')->assertOk()->assertSeeText('Results')->assertDontSee('Public Audit Results');
         $user=User::factory()->create();
         $this->actingAs($user)->get('/')->assertRedirect(route('dashboard.index'));
         foreach(['/dashboard','/rankings','/audits','/audits/create','/profile'] as $path) $this->get($path)->assertOk();

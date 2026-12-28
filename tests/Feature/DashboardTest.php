@@ -13,9 +13,98 @@ class DashboardTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_dashboard_requires_login(): void
+    public function test_guest_can_open_dashboard_without_private_actions(): void
     {
-        $this->get(route('dashboard.index'))->assertRedirect(route('login'));
+        $this->get('/')->assertRedirect(route('dashboard.index'));
+
+        $this->get(route('dashboard.index'))
+            ->assertOk()
+            ->assertViewHas('public', true)
+            ->assertViewHas('nationalIndex', null)
+            ->assertSee('No published results')
+            ->assertSee('View Results')
+            ->assertDontSee('My recent audits')
+            ->assertDontSee('Publication status')
+            ->assertDontSee(route('audits.create'));
+    }
+
+    public function test_guest_statistics_and_session_progress_use_only_published_audits(): void
+    {
+        $auditor = User::factory()->create(['name' => 'Private Auditor']);
+        $um = $this->university('UM', 'Research');
+        $utm = $this->university('UTM', 'Research');
+        $this->university('UMK', 'Focused');
+
+        $published = $this->audit($um, $auditor, '2026-02-01', 3);
+        $published->update(['published_at' => now()]);
+        $this->audit($um, $auditor, '2026-03-01', 5);
+        $private = $this->audit($utm, $auditor, '2026-10-01', 5);
+
+        // The unpublished audit in session two must not determine the public default.
+        $response = $this->get(route('dashboard.index'));
+        $response->assertOk()
+            ->assertViewHas('period', fn ($period) => $period->year === 2026 && $period->session === 1)
+            ->assertViewHas('totalAudits', 1)
+            ->assertViewHas('auditedUniversities', 1)
+            ->assertViewHas('nationalIndex', fn ($value) => (float) $value === 3.0)
+            ->assertViewHas('rankings', fn ($rows) => $rows->count() === 1 && $rows->first()['audit']->id === $published->id)
+            ->assertViewHas('chartData', fn ($rows) => $rows->count() === 1 && $rows->first()['score'] === 3.0)
+            ->assertViewHas('recentAudits', fn ($rows) => $rows->isEmpty())
+            ->assertSee('Top universities')
+            ->assertSee('3 out of 5 stars')
+            ->assertDontSee('Private Auditor')
+            ->assertDontSee(route('audits.show', $private))
+            ->assertDontSee('New Audit');
+
+        $this->assertSame([1, 0], $response->viewData('sessionProgress')->pluck('completed')->all());
+        $this->assertEquals(3, $response->viewData('clusters')->firstWhere('name', 'Research')['average']);
+
+        $this->get(route('dashboard.index', ['year'=>2026, 'session'=>2]))
+            ->assertOk()
+            ->assertViewHas('totalAudits', 0)
+            ->assertViewHas('nationalIndex', null)
+            ->assertViewHas('rankings', fn ($rows) => $rows->isEmpty())
+            ->assertSee('No published results');
+    }
+
+    public function test_admin_sees_publication_status_and_all_recent_audits(): void
+    {
+        $admin = User::factory()->create();
+        $admin->role = 'admin';
+        $admin->save();
+        $auditor = User::factory()->create();
+        $um = $this->university('UM', 'Research');
+        $utm = $this->university('UTM', 'Research');
+        $published = $this->audit($um, $auditor, '2026-08-01', 4);
+        $published->update(['published_at' => now()]);
+        $private = $this->audit($utm, $auditor, '2026-08-02', 5);
+
+        $this->actingAs($admin)
+            ->get(route('dashboard.index', ['year'=>2026, 'session'=>2]))
+            ->assertOk()
+            ->assertViewHas('isAdmin', true)
+            ->assertViewHas('publishedLatestCount', 1)
+            ->assertViewHas('awaitingPublicationCount', 1)
+            ->assertViewHas('recentAudits', fn ($rows) => $rows->contains('id', $private->id))
+            ->assertSee('Publication status')
+            ->assertSee('Recent audit activity')
+            ->assertSee(route('audits.show', $private));
+
+        $this->actingAs($auditor)
+            ->get(route('dashboard.index', ['year'=>2026, 'session'=>2]))
+            ->assertOk()
+            ->assertDontSee('Publication status')
+            ->assertSee('My recent audits');
+    }
+
+    public function test_logging_out_returns_to_public_dashboard(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->post(route('logout'))
+            ->assertRedirect(route('dashboard.index'));
+
+        $this->assertGuest();
+        $this->get(route('dashboard.index'))->assertOk()->assertViewHas('public', true);
     }
 
     public function test_dashboard_displays_empty_state_without_invented_scores(): void

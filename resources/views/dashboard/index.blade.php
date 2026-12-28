@@ -11,9 +11,11 @@
     <section class="ua-hero" aria-labelledby="dashboard-title">
         <div>
             <h1 id="dashboard-title">National Audit Dashboard</h1>
-            <p>Monitor website quality and audit progress across Malaysia's public universities.</p>
+            <p>{{ $public ? "Explore published website audit results across Malaysia's public universities." : "Monitor website quality and audit progress across Malaysia's public universities." }}</p>
         </div>
-        @if ($totalAudits > 0)
+        @if ($public)
+            <a href="{{ route('results.index', $period->params()) }}" class="btn btn-primary ua-hero-action">View Results</a>
+        @elseif ($totalAudits > 0)
             <a href="{{ route('audits.create') }}" class="btn btn-primary ua-hero-action">
                 <span aria-hidden="true">+</span> New Audit
             </a>
@@ -28,7 +30,7 @@
         @foreach($sessionProgress as $item)
         <a class="ua-session-card {{ $period->session===$item['session']?'selected':'' }}" href="{{ route('dashboard.index',['year'=>$period->year,'session'=>$item['session']]) }}">
             <span><strong>Session {{ $item['session'] }}</strong><small>{{ $item['session']===1?'January – June':'July – December' }}</small></span>
-            <span><strong>{{ $item['completed'] }} / {{ $item['total'] }}</strong><small>universities audited</small></span>
+            <span><strong>{{ $item['completed'] }} / {{ $item['total'] }}</strong><small>{{ $public ? 'results published' : 'universities audited' }}</small></span>
         </a>
         @endforeach
     </div>
@@ -43,21 +45,31 @@
 
         <article class="ua-stat">
             <div class="ua-stat-top">
-                <span class="ua-stat-label">Universities audited</span>
+                <span class="ua-stat-label">{{ $public ? 'Universities with results' : 'Universities audited' }}</span>
             </div>
             <div class="ua-stat-value">{{ $auditedUniversities }}<span class="ua-stat-unit"> / {{ $totalUniversities }}</span></div>
-            <div class="ua-progress" role="progressbar" aria-label="University audit coverage" aria-valuenow="{{ $coverage }}" aria-valuemin="0" aria-valuemax="100">
+            <div class="ua-progress" role="progressbar" aria-label="{{ $public ? 'Published university coverage' : 'University audit coverage' }}" aria-valuenow="{{ $coverage }}" aria-valuemin="0" aria-valuemax="100">
                 <div style="width: {{ $coverage }}%; background: #0f766e"></div>
             </div>
-            <p class="ua-stat-note">{{ $auditedUniversities > 0 ? $coverage . '% coverage' : 'Not audited yet' }}</p>
+            <p class="ua-stat-note">{{ $public ? ($auditedUniversities > 0 ? $coverage . '% published coverage' : 'No results published yet') : ($auditedUniversities > 0 ? $coverage . '% coverage' : 'Not audited yet') }}</p>
         </article>
 
         <article class="ua-stat">
             <div class="ua-stat-top">
-                <span class="ua-stat-label">Audit records</span>
+                <span class="ua-stat-label">{{ $public ? 'Highest audit index' : 'Pending universities' }}</span>
             </div>
-            <div class="ua-stat-value">{{ number_format($totalAudits) }}</div>
-            <a href="{{ route('audits.index') }}" class="ua-stat-link">My audit history &rarr;</a>
+            @if ($public)
+                @if ($rankings->isNotEmpty())
+                    <div class="ua-stat-value">{{ number_format($rankings->first()['audit']->overall_score, 2) }}<span class="ua-stat-unit"> / 5.00</span></div>
+                    <p class="ua-stat-note">{{ $rankings->first()['university']->acronym }}</p>
+                @else
+                    <div class="ua-stat-value"><span class="ua-unavailable">—</span></div>
+                    <p class="ua-stat-note">No results published yet</p>
+                @endif
+            @else
+                <div class="ua-stat-value">{{ $pendingUniversities }}</div>
+                <p class="ua-stat-note">Universities without a completed audit</p>
+            @endif
         </article>
 
         <article class="ua-stat ua-index-stat">
@@ -65,35 +77,52 @@
                 <span class="ua-stat-label">National audit index</span>
                 <span class="ua-index-info">
                     <button type="button" class="ua-info-trigger" aria-label="How the national audit index is calculated" aria-describedby="national-index-tip">i</button>
-                    <span id="national-index-tip" class="ua-info-tooltip" role="tooltip">The latest complete audit of each university contributes equally. Universities without a complete audit are excluded from the average.</span>
+                    <span id="national-index-tip" class="ua-info-tooltip" role="tooltip">{{ $public ? 'The latest published complete audit of each university contributes equally. Universities without a published result are excluded.' : 'The latest complete audit of each university contributes equally. Universities without a complete audit are excluded from the average.' }}</span>
                 </span>
             </div>
             <div class="ua-stat-value">
                 @if ($nationalIndex !== null)
                     {{ number_format($nationalIndex, 2) }}<span class="ua-stat-unit"> / 5.00</span>
                 @else
-                    <span class="ua-unavailable" aria-label="Not audited yet">—</span>
+                    <span class="ua-unavailable" aria-label="{{ $public ? 'No results published yet' : 'Not audited yet' }}">—</span>
                 @endif
             </div>
-            <p class="ua-stat-note">{{ $nationalIndex !== null ? number_format($nationalIndex / 5 * 100, 2) . '% national average' : 'Not audited yet' }}</p>
+            <p class="ua-stat-note">{{ $nationalIndex !== null ? number_format($nationalIndex / 5 * 100, 2) . '% national average' : ($public ? 'No results published yet' : 'Not audited yet') }}</p>
         </article>
     </div>
+
+    @if ($isAdmin)
+        <section class="ua-panel" aria-labelledby="publication-title">
+            <div class="ua-panel-heading">
+                <div>
+                    <h2 id="publication-title">Publication status</h2>
+                    <p>Latest completed audit per university in this session</p>
+                </div>
+                <a class="ua-panel-link" href="{{ route('audits.index', $period->params()) }}">Manage audits &rarr;</a>
+            </div>
+            <div class="ua-metrics">
+                <div class="card p-3"><span>Published</span><strong>{{ $publishedLatestCount }}</strong></div>
+                <div class="card p-3"><span>Awaiting publication</span><strong>{{ $awaitingPublicationCount }}</strong></div>
+                <div class="card p-3"><span>Audit records</span><strong>{{ $totalAudits }}</strong></div>
+            </div>
+        </section>
+    @endif
 
     <div class="ua-overview-grid">
         <section class="ua-panel ua-performance-panel" aria-labelledby="ranking-title">
             <div class="ua-panel-heading">
                 <div>
                     <h2 id="ranking-title">University performance</h2>
-                    <p>Latest completed audit per university · score out of 5</p>
+                    <p>{{ $public ? 'Latest published audit per university' : 'Latest completed audit per university' }} · score out of 5</p>
                 </div>
             </div>
 
             @if ($rankings->isEmpty())
                 <div class="ua-empty">
                     <span class="ua-empty-chart" aria-hidden="true"><i></i><i></i><i></i></span>
-                    <h3>No completed audits</h3>
-                    <p>University scores will appear here once an audit with all five criteria has been saved.</p>
-                    @if ($totalAudits === 0)
+                    <h3>{{ $public ? 'No published results' : 'No completed audits' }}</h3>
+                    <p>{{ $public ? 'University scores will appear once the results for this session have been published.' : 'University scores will appear here once an audit with all five criteria has been saved.' }}</p>
+                    @if (!$public && $totalAudits === 0)
                         <a href="{{ route('audits.create') }}" class="btn btn-primary">Create an audit</a>
                     @endif
                 </div>
@@ -114,7 +143,7 @@
                     <div class="table-responsive mt-2">
                     <table class="table ua-ranking-table align-middle mb-0">
                         <caption class="caption-top">National university ranking</caption>
-                        <thead><tr><th scope="col">Rank</th><th scope="col">University</th><th scope="col">Cluster</th><th scope="col" class="text-end">Index / 5</th></tr></thead>
+                        <thead><tr><th scope="col">Rank</th><th scope="col">University</th><th scope="col">Cluster</th><th scope="col" class="text-end">Index / 5</th><th scope="col">Rating</th></tr></thead>
                         <tbody>
                             @foreach ($rankings as $row)
                                 <tr>
@@ -122,6 +151,7 @@
                                     <td><strong>{{ $row['university']->acronym }}</strong><small>{{ $row['university']->name }}</small></td>
                                     <td>{{ $row['university']->cluster }}</td>
                                     <td class="text-end">{{ number_format($row['audit']->overall_score, 2) }}</td>
+                                    <td>@include('partials.stars', ['score'=>$row['audit']->overall_score])</td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -135,7 +165,7 @@
             <div class="ua-panel-heading">
                 <div>
                     <h2 id="cluster-title">Cluster overview</h2>
-                    <p>Coverage and average index</p>
+                    <p>{{ $public ? 'Published coverage and average index' : 'Coverage and average index' }}</p>
                 </div>
                 <a class="ua-panel-link" href="{{ route('benchmarking.index', $period->params()) }}">Compare &rarr;</a>
             </div>
@@ -149,20 +179,20 @@
                                 @if ($cluster['average'] !== null)
                                     {{ number_format($cluster['average'], 2) }} <small>/ 5</small>
                                 @else
-                                    <span class="ua-unavailable" aria-label="Not audited yet">—</span>
+                                    <span class="ua-unavailable" aria-label="{{ $public ? 'No published result' : 'Not audited yet' }}">—</span>
                                 @endif
                             </span>
                         </div>
-                        <div class="ua-ring" style="--ring-color: {{ $cluster['color'] }}; --ring-progress: {{ max(0, min(100, $cluster['coverage'])) }}%;" role="progressbar" aria-label="{{ $cluster['name'] }} audit coverage" aria-valuenow="{{ $cluster['coverage'] }}" aria-valuemin="0" aria-valuemax="100">
+                        <div class="ua-ring" style="--ring-color: {{ $cluster['color'] }}; --ring-progress: {{ max(0, min(100, $cluster['coverage'])) }}%;" role="progressbar" aria-label="{{ $cluster['name'] }} {{ $public ? 'published' : 'audit' }} coverage" aria-valuenow="{{ $cluster['coverage'] }}" aria-valuemin="0" aria-valuemax="100">
                             <span>{{ $cluster['coverage'] }}%<small>coverage</small></span>
                         </div>
                         <p>
                             @if ($cluster['audited'] > 0)
-                                <span>{{ $cluster['audited'] }} of {{ $cluster['total'] }} universities audited</span>
+                                <span>{{ $cluster['audited'] }} of {{ $cluster['total'] }} universities {{ $public ? 'with published results' : 'audited' }}</span>
 
                             @else
                                 <span>{{ $cluster['total'] }} {{ $cluster['total'] === 1 ? 'university' : 'universities' }}</span>
-                                <span class="ua-not-audited">Not audited yet</span>
+                                <span class="ua-not-audited">{{ $public ? 'No published results' : 'Not audited yet' }}</span>
                             @endif
                         </p>
                     </article>
@@ -170,23 +200,52 @@
             </div>
         </section>
 
+    @if ($public)
+    <section class="ua-panel ua-recent-panel" aria-labelledby="top-title">
+        <div class="ua-panel-heading">
+            <div>
+                <h2 id="top-title">Top universities</h2>
+                <p>Top five published results for this session</p>
+            </div>
+        </div>
+        @if ($rankings->isEmpty())
+            <div class="ua-recent-empty"><p>No published results to rank yet.</p></div>
+        @else
+            <div class="table-responsive">
+                <table class="table ua-ranking-table align-middle mb-0">
+                    <thead><tr><th scope="col">Rank</th><th scope="col">University</th><th scope="col">Rating</th><th scope="col" class="text-end">Index / 5</th></tr></thead>
+                    <tbody>
+                        @foreach ($rankings->take(5) as $row)
+                        <tr>
+                            <td>{{ $row['national_rank'] }}</td>
+                            <td><a href="{{ route('universities.show', ['university'=>$row['university']] + $period->params()) }}"><strong>{{ $row['university']->acronym }}</strong></a><small>{{ $row['university']->name }}</small></td>
+                            <td>@include('partials.stars', ['score'=>$row['audit']->overall_score])</td>
+                            <td class="text-end">{{ number_format($row['audit']->overall_score, 2) }}</td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </section>
+    @else
     <section class="ua-panel ua-recent-panel" aria-labelledby="recent-title">
         <div class="ua-panel-heading">
             <div>
-                <h2 id="recent-title">My recent audits</h2>
-                <p>Your five most recent audit records</p>
+                <h2 id="recent-title">{{ $isAdmin ? 'Recent audit activity' : 'My recent audits' }}</h2>
+                <p>{{ $isAdmin ? 'Five most recent records across all auditors' : 'Your five most recent audit records' }}</p>
             </div>
-            <a class="ua-panel-link" href="{{ route('audits.index') }}">View history &rarr;</a>
+            <a class="ua-panel-link" href="{{ route('audits.index', $period->params()) }}">View history &rarr;</a>
         </div>
         @if ($recentAudits->isEmpty())
             <div class="ua-recent-empty">
-                <p>You have not submitted any audits yet.</p>
+                <p>{{ $isAdmin ? 'No audit records for this session yet.' : 'You have not submitted any audits yet.' }}</p>
             </div>
         @else
             <div class="table-responsive">
                 <table class="table ua-recent-table align-middle mb-0">
                     <thead>
-                        <tr><th scope="col">University</th><th scope="col">Audit date</th><th scope="col">Index / 5</th><th scope="col">Performance tier</th><th scope="col"><span class="visually-hidden">Action</span></th></tr>
+                        <tr><th scope="col">University</th><th scope="col">Audit date</th><th scope="col">Index / 5</th><th scope="col">Performance tier</th>@if($isAdmin)<th scope="col">Publication</th>@endif<th scope="col"><span class="visually-hidden">Action</span></th></tr>
                     </thead>
                     <tbody>
                         @foreach ($recentAudits as $audit)
@@ -200,7 +259,7 @@
                                 };
                             @endphp
                             <tr>
-                                <td><strong>{{ $audit->university->acronym }}</strong><small>{{ $audit->university->name }}</small></td>
+                                <td><strong>{{ $audit->university->acronym }}</strong><small>{{ $audit->university->name }}</small>@if($isAdmin)<small>Auditor: {{ $audit->user?->name ?? 'Unknown' }}</small>@endif</td>
                                 <td>{{ \Illuminate\Support\Carbon::parse($audit->audit_date)->format('d M Y') }}</td>
                                 <td>
                                     @if ($audit->overall_score >= 1)
@@ -210,6 +269,9 @@
                                     @endif
                                 </td>
                                 <td><span class="ua-tier {{ $tierClass }}">{{ $audit->performance_tier ?? 'Pending' }}</span></td>
+                                @if($isAdmin)
+                                    <td><span class="badge {{ $audit->published_at ? 'text-bg-success' : 'text-bg-secondary' }}">{{ $audit->published_at ? 'Published' : 'Unpublished' }}</span></td>
+                                @endif
                                 <td class="text-end"><a href="{{ route('audits.show', $audit->id) }}" class="ua-panel-link" aria-label="View audit for {{ $audit->university->acronym }}">View &rarr;</a></td>
                             </tr>
                         @endforeach
@@ -218,6 +280,7 @@
             </div>
         @endif
     </section>
+    @endif
     </div>
 </div>
 @endsection
