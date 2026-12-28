@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\AdminSetupController;
 use App\Http\Controllers\UserController;
 
 // Guest routes
@@ -18,6 +19,10 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
+
+    // First administrator setup on a direct local development installation.
+    Route::get('/admin-setup', [AdminSetupController::class, 'show'])->name('admin.setup');
+    Route::post('/admin-setup', [AdminSetupController::class, 'store'])->middleware('throttle:5,1')->name('admin.setup.store');
 
     // User profile
     Route::get('/profile', [UserController::class, 'profile'])

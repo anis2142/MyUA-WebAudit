@@ -40,6 +40,8 @@
                 @auth
                     @if(auth()->user()->role === 'admin')
                         <a class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}" href="{{ route('users.index') }}"><span class="ua-nav-icon" aria-hidden="true">♙</span>User management</a>
+                    @elseif(auth()->user()->role === 'auditor' && \App\Services\LocalAdminSetup::available(request()))
+                        <a class="nav-link {{ request()->routeIs('admin.setup*') ? 'active' : '' }}" href="{{ route('admin.setup') }}"><span class="ua-nav-icon" aria-hidden="true">♙</span>Set up admin</a>
                     @endif
                     <a class="nav-link {{ request()->routeIs('profile') ? 'active' : '' }}" href="{{ route('profile') }}"><span class="ua-nav-icon" aria-hidden="true">♙</span>My profile</a>
                     <form action="{{ route('logout') }}" method="POST">@csrf<button type="submit" class="nav-link w-100 border-0 bg-transparent text-start"><span class="ua-nav-icon" aria-hidden="true">↪</span>Logout</button></form>

@@ -5,13 +5,15 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
 {
     // Display login page
-    public function showLogin()
+    public function showLogin(Request $request)
     {
-        return view('auth.login');
+        $canSetUpAdmin = \App\Services\LocalAdminSetup::available($request);
+        return view('auth.login', compact('canSetUpAdmin'));
     }
 
     // Display registration page
@@ -53,14 +55,16 @@ class AuthController extends Controller
         $credentials = $request->validate([
             'email' => 'required|email',
             'password' => 'required|string',
+            'role' => ['required', Rule::in(['auditor', 'admin'])],
         ]);
 
+        // The selected role is an additional credential, not a permission grant.
         if (!Auth::attempt($credentials)) {
             return back()
                 ->withErrors([
-                    'email' => 'Invalid email or password.'
+                    'email' => 'Invalid email, password or account role.'
                 ])
-                ->onlyInput('email');
+                ->onlyInput('email', 'role');
         }
 
         $request->session()->regenerate();

@@ -36,6 +36,21 @@
                     <form method="POST" action="{{ route('login') }}">
                         @csrf
 
+                        <fieldset class="mb-3">
+                            <legend class="form-label fs-6 fw-semibold">Login as</legend>
+                            <div class="row g-2 ua-login-roles">
+                                <div class="col-6">
+                                    <input class="btn-check" type="radio" name="role" id="role-auditor" value="auditor" autocomplete="off" required @checked(old('role', 'auditor') === 'auditor')>
+                                    <label class="btn btn-outline-primary w-100 py-2" for="role-auditor">Auditor</label>
+                                </div>
+                                <div class="col-6">
+                                    <input class="btn-check" type="radio" name="role" id="role-admin" value="admin" autocomplete="off" required @checked(old('role') === 'admin')>
+                                    <label class="btn btn-outline-primary w-100 py-2" for="role-admin">Admin</label>
+                                </div>
+                            </div>
+                            @error('role')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
+                        </fieldset>
+
                         <div class="mb-3">
                             <label for="email" class="form-label">
                                 Email Address
@@ -78,6 +93,13 @@
                             Login
                         </button>
                     </form>
+
+                    @if ($canSetUpAdmin)
+                        <div class="border rounded-3 bg-light p-3 mt-3 small">
+                            <strong>First administrator?</strong>
+                            <p class="mb-0 mt-1">Sign in as Auditor or register an account, then choose <strong>Set up admin</strong> in the sidebar. Available only on this local installation before an admin exists.</p>
+                        </div>
+                    @endif
 
                     <p class="text-center mt-4 mb-0">
                         Don't have an account?
