@@ -11,6 +11,7 @@
             <div class="card shadow-sm border-0">
                 <div class="card-body p-4">
 
+                    <img class="d-block mx-auto mb-3" src="{{ asset('images/myua-logo.webp') }}" alt="MyUA WebAudit logo" width="124" height="124">
                     <h1 class="h3 text-center mb-2">Welcome Back</h1>
                     <p class="text-secondary text-center mb-4">
                         Login to your MyUA WebAudit account.

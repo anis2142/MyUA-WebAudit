@@ -3,7 +3,7 @@ body.ua-preview-shell { background:#edf2f7 !important; color:#162c46; min-height
 .ua-preview-shell .ua-sidebar { background:#172e46 !important; padding:16px; }
 .ua-sidebar-inner { width:100%; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; }
 .ua-sidebar .ua-brand { display:flex; align-items:center; gap:10px; color:#fff; font-size:1rem; font-weight:750; margin:0; white-space:normal; }
-.ua-brand-mark { display:grid; place-items:center; width:38px; height:38px; flex:0 0 38px; background:#36536f; border-radius:11px; font-size:.9rem; }
+.ua-brand-mark { display:block; width:42px; height:42px; flex:0 0 42px; object-fit:contain; background:#fff; border-radius:10px; padding:2px; }
 .ua-brand small { display:block; font-size:.69rem; font-weight:400; color:#c3d4e4; margin-top:3px; }
 .ua-sidebar #mainNav { flex-basis:100%; }
 .ua-sidebar .nav-link { display:flex; align-items:center; gap:11px; padding:11px 12px; border-radius:9px; color:#d6e2ef; font-size:.9rem; margin:3px 0; }

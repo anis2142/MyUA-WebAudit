@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'MyUA-WebAudit') | MyUA-WebAudit</title>
+    <title>@yield('title', 'MyUA WebAudit') | MyUA WebAudit</title>
+    <link rel="icon" type="image/png" sizes="128x128" href="{{ asset('images/myua-mark.png') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
     @stack('styles')
@@ -15,7 +16,7 @@
     {{-- Shared navigation; controllers enforce role permissions independently. --}}
     <nav class="navbar navbar-expand-lg navbar-dark ua-sidebar" aria-label="Main navigation">
         <div class="ua-sidebar-inner">
-            <a class="navbar-brand ua-brand" href="{{ route('home') }}"><span class="ua-brand-mark" aria-hidden="true">UA</span><span>MyUA-WebAudit<small>University benchmarking</small></span></a>
+            <a class="navbar-brand ua-brand" href="{{ route('home') }}"><img class="ua-brand-mark" src="{{ asset('images/myua-mark.png') }}" alt="" width="42" height="42"><span>MyUA WebAudit<small>University benchmarking</small></span></a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
             <div class="collapse navbar-collapse" id="mainNav">
                 <div class="ua-nav-label">Workspace</div>
